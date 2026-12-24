@@ -70,6 +70,12 @@ def test_the_values_play_runs_before_and_covers_every_service_play():
     assert "always" in _tags(_play(VALUES_PLAY))
 
 
+def test_only_the_loader_and_the_baseline_are_imported():
+    # The other tests see no play of an imported playbook, so a third import needs its own check.
+    imported = [play["ansible.builtin.import_playbook"] for play in SITE if "hosts" not in play]
+    assert imported == ["../inventory/load_tofu.yml", "jacobpevans.platform.baseline"]
+
+
 def test_the_values_play_needs_no_privilege_escalation():
     play = _play(VALUES_PLAY)
     assert "localhost" in _host_groups(play)

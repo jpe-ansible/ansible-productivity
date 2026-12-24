@@ -52,10 +52,8 @@ nautobot_superuser_password: >-
      | default(undef(), true)
      | mandatory('NAUTOBOT_SUPERUSER_PASSWORD missing: OpenBao fetch did not supply it') }}
 
-# Export artifact target — the object-store bucket the published Ansible
-# inventory already lives in, which the sibling IaC repo declares as a plain
-# committed default. It is a bucket name, not a credential, so it is declared
-# rather than sourced from the environment; the environment only overrides it.
+# Export artifact target. The environment overrides the nautobot role's default,
+# nautobot_export_s3_bucket_default.
 #
 # The default is what keeps absence from resolving to an empty string: an empty
 # bucket renders into the runtime EnvironmentFile exactly like a real one, so

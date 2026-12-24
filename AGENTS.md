@@ -14,6 +14,7 @@ pass its sections to the roles of the public `jpe_ansible.youtrack` collection.
   `inventory/group_vars/all.yml` and nowhere else.
 - Every task that handles a credential sets `no_log: true`.
 - Mint and delete the temporary Hub token only through `playbooks/tasks/temp_token_mint.yml` and
-  `playbooks/tasks/temp_token_delete.yml`. A playbook includes them and never repeats their tasks.
+  `playbooks/tasks/temp_token_delete.yml`. A playbook includes them and never repeats their tasks. The YouTrack play
+  in `playbooks/site.yml` is the exception: its role converges Hub settings with the stored Hub admin token.
 - Keep each role's variable names. Pass document sections to roles without renaming or translating them.
 - Do not add a second fetch of the document. The `dryvist.homelab.inventory_resolve` role loads it.

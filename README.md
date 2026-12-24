@@ -1,8 +1,8 @@
 # ansible-productivity-apps
 
 Ansible playbooks that make productivity apps match a declared configuration. The repository deploys four services:
-Vikunja, Zammad and Nautobot in containers, and YouTrack through the web interface of its Hub. Each passes one to the roles
-of a public collection.
+Vikunja, Zammad and Nautobot in containers, and YouTrack through the web interface of its Hub. Each play passes
+its values to a role of a public collection.
 
 ## Services
 
@@ -41,7 +41,8 @@ ansible-galaxy collection install -r requirements.yml -p .ansible/collections
 ```
 
 It pins the `jpe_ansible.youtrack`, `dryvist.homelab`, `amazon.aws` and `community.hashi_vault` collections, and those
-of the four service roles, the guest baseline, and their modules and filters.
+of the four service roles, the guest baseline, and their modules and filters. Our own collections follow their `v0`
+tag, which moves only with a reviewed release.
 
 ## Inventory and values
 
@@ -93,7 +94,7 @@ the name is its environment override; a lower-case name is that value's field in
 | `ZAMMAD_API_TOKEN`, `ZAMMAD_AI_API_TOKEN`, `ZAMMAD_AI_MODEL`, `ZAMMAD_LLM_ROUTER_KEY` | values, role | secret | Hermes, AI and router tokens; model name. |
 | `ZAMMAD_SPLUNK_API_TOKEN`, `ZAMMAD_NTFY_API_TOKEN`, `ZAMMAD_CRIBL_API_TOKEN` | values, role | secret | Tokens of three service accounts. |
 | `ZAMMAD_TRIAGE_API_TOKEN`, `ZAMMAD_CLERK_API_TOKEN` | values, role | secret | Tokens of the triage and clerk service accounts. |
-| `NAUTOBOT_EXPORT_S3_BUCKET`, `NAUTOBOT_EXPORT_S3_ENDPOINT` | values, role | no | Bucket and endpoint of the export; the bucket has a committed default. |
+| `NAUTOBOT_EXPORT_S3_BUCKET`, `NAUTOBOT_EXPORT_S3_ENDPOINT` | values, role | no | Bucket and endpoint of the export; the role holds the bucket's default. |
 | `NAUTOBOT_EXPORT_S3_ACCESS_KEY`, `NAUTOBOT_EXPORT_S3_SECRET_KEY` | role | secret | Key of the account that writes the export. |
 | `NAUTOBOT_DB_PASSWORD`, `NAUTOBOT_SUPERUSER_PASSWORD` | values, role | secret | Database and superuser passwords. |
 | `NAUTOBOT_OIDC_CLIENT_SECRET`, `secret_key` | values, role | secret | Sign-in secret; the Django `SECRET_KEY`. |
@@ -139,7 +140,7 @@ shows the shape with invented values.
 | `youtrack.custom_fields` | `jpe_ansible.youtrack.custom_fields` | `custom_fields_declared`. |
 | `youtrack.link_types` | `jpe_ansible.youtrack.link_types` | `link_types_declared`. |
 
-## Run
+## Run the declaration playbook
 
 Run `ansible-playbook -i localhost, site.yml --check` first: every role then reports only the changes it would make,
 and the play still creates and deletes one temporary permanent token of the admin user. Run again without `--check` to

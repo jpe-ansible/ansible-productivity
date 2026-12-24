@@ -15,6 +15,7 @@ def _rows(**extra):
     templar.available_variables = {
         "vikunja_openhands_events_org_id": "org-1",
         "vikunja_openhands_project_id": 90,
+        "vikunja_inbox_project_id": 40,
         "groups": {"openhands_host": ["openhands"]},
         "hostvars": {"openhands": {"ansible_host": "guest.example.invalid"}},
         "ingress_domain": "proxy.example.invalid",

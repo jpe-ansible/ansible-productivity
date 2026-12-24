@@ -123,6 +123,7 @@
 # --tags vikunja_openhands_events_probe. The events route accepts only the
 # Vikunja guest's network, so the request is sent from that guest. It carries
 # no signature, so the receiver refuses it, which is the failure the alert counts.
+# Another status, such as 502, means the receiver never saw it, so the run fails.
 - name: Send one unsigned delivery to the OpenHands events route
   hosts: vikunja_group
   become: true
