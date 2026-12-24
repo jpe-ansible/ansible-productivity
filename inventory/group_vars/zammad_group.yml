@@ -91,6 +91,12 @@ zammad_clerk_api_token: >-
   {{ bao_apps_secrets.zammad_clerk_api_token
      | default(undef(), true)
      | mandatory('ZAMMAD_CLERK_API_TOKEN missing: OpenBao fetch did not supply it') }}
+# Groups in which the clerk creates, changes and reads tickets.
+zammad_clerk_groups:
+  - Incidents
+  - Acceptance
+  - Homelab Infrastructure
+  - AI/LLM Serving
 # Groups the clerk reads and never writes.
 zammad_clerk_read_groups:
   - Media
