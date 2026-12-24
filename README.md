@@ -1,8 +1,30 @@
 # ansible-productivity-apps
 
-Ansible playbooks that make productivity apps match a declared configuration. Each playbook loads one private
-declaration document at run time and passes its sections to the roles of a public collection. The first app is
-JetBrains YouTrack, configured through the roles of the `jpe_ansible.youtrack` collection.
+Ansible playbooks that make productivity apps match a declared configuration. The repository deploys four services:
+Vikunja, Zammad and Nautobot in containers, and YouTrack through the web interface of its Hub. Each play passes a
+declared configuration to the roles of a public collection.
+
+## Services
+
+`playbooks/site.yml` runs these plays, in this order. Run the playbook with the inventory file: `ansible-playbook -i
+inventory/hosts.yml playbooks/site.yml`.
+
+| Play | Tags | Hosts | Role |
+| --- | --- | --- | --- |
+| Configure the baseline of our guests | none | `vikunja_group`, `zammad_group`, `nautobot_group` | `jacobpevans.platform.baseline` |
+| Configure Nautobot IPAM/DCIM | `nautobot` | `nautobot_group` | `jacobpevans.apps.nautobot` |
+| Configure Vikunja task management | `vikunja`, `projects`, `collaboration` | `vikunja_group` | `jacobpevans.apps.vikunja` |
+| Configure Zammad ITSM | `zammad`, `itsm`, `incident` | `zammad_group` | `jacobpevans.apps.zammad` |
+| Report the Vikunja project webhooks | `vikunja_webhook_status` | `vikunja_group` | `jacobpevans.apps.vikunja` |
+| Reconcile the Vikunja project webhooks | `vikunja_task_webhooks` | `vikunja_group` | `jacobpevans.apps.vikunja` |
+| Send one unsigned delivery to the OpenHands events route | `vikunja_openhands_events_probe` | `vikunja_group` | none |
+| Configure YouTrack Hub settings | `youtrack` | `localhost` | `jacobpevans.apps.youtrack` |
+| Fail the run if any isolated play recorded a failure | `always` | `localhost` | none |
+
+The three webhook plays and the YouTrack play carry the tag `never` as well, so a run reaches one only with its
+own tag. A play that
+fails records the failure and lets the next plays run. The last play fails the run when any play recorded a failure.
+The root `site.yml` still runs the YouTrack declaration playbook, `playbooks/youtrack.yml`, on its own.
 
 ## Requirements
 
@@ -14,11 +36,88 @@ JetBrains YouTrack, configured through the roles of the `jpe_ansible.youtrack` c
 ## Install the collections
 
 ```sh
-ansible-galaxy collection install -r requirements.yml
+ansible-galaxy collection install -r requirements.yml -p .ansible/collections
 ```
 
 `requirements.yml` pins the `jpe_ansible.youtrack` collection, the `dryvist.homelab` collection that provides the
-`inventory_resolve` role, and the `amazon.aws` and `community.hashi_vault` collections.
+`inventory_resolve` role, and the `amazon.aws` and `community.hashi_vault` collections. It also pins the collections of
+the four service roles and of the guest baseline, and the collections their modules and filters come from.
+
+## Inventory and values
+
+`inventory/hosts.yml` holds the controller and the Python interpreter of the guests. `inventory/load_tofu.yml` loads
+the published inventory with the `dryvist.homelab.inventory_resolve` role and adds the containers tagged `vikunja`,
+`zammad` and `nautobot` and the virtual machine tagged `openhands`. Managed hosts never live in the static inventory.
+
+| File | Holds |
+| --- | --- |
+| `inventory/group_vars/all.yml` | The published inventory, `ansible_become`, the ingress domain, the trust bundle for OpenBao clients, |
+| | the primary host of the apps PostgreSQL cluster, the port of the HTTP event input and the project that holds the OpenHands task queue. |
+| `inventory/group_vars/vikunja_group.yml` | The values the `vikunja` role reads: database, signing secret, service users, webhooks, token switches. |
+| `inventory/group_vars/zammad_group.yml` | The values the `zammad` role reads: web and SMTP ports, database, user interface address, tokens. |
+| `inventory/group_vars/nautobot_group.yml` | The values the `nautobot` role reads: web port, database, user interface address, backup repository. |
+
+Every secret comes from the credential store at run time. A value that ends in `mandatory(...)` stops the play when
+the store did not supply it, rather than rendering an empty credential.
+
+## Environment variables
+
+The plays, the values and the roles look up these names. The repo holds no value for any of them. It holds only the
+names.
+
+| Variable | Read by | Purpose |
+| --- | --- | --- |
+| `TOFU_INVENTORY_S3_URI` | `inventory_resolve` | URI of the object that holds the published inventory. |
+| `TOFU_INVENTORY_PATH` | `inventory_resolve` | Local path of a copy of the published inventory. A run on a local copy reads nothing from the store. |
+| `TOFU_INVENTORY_TIER_PATHS` | `inventory_resolve` | Paths of further inventory files of the same deployment. |
+| `PROXMOX_SSH_KEY_PATH` | `inventory_resolve`, `add_containers`, `add_vms` | Private key file for the connection to a container or a virtual machine. |
+| `SSH_KNOWN_HOSTS_FILE` | `inventory_resolve` | File of reviewed host keys that a run pins. |
+| `HOME` | `inventory_resolve` | Home directory of the user that runs Ansible. |
+| `PROXMOX_SUBDOMAIN` | `all.yml`, `zammad_group.yml`, `nautobot_group.yml`, the four roles, the guest baseline | Ingress domain of every fronted vhost. |
+| `POSTGRES_APPS_PRIMARY_HOST` | `all.yml` | Guest that takes the writes of the apps PostgreSQL cluster. Defaults to `postgres-apps`. |
+| `BAO_ADDR` | `inventory_resolve`, the four roles, `nautobot_group.yml` | Address of the credential store. |
+| `BAO_TOKEN` | `inventory_resolve`, the four roles | Token for the credential store. |
+| `BAO_CACERT` | `all.yml` | Trust bundle for OpenBao API clients. |
+| `VAULT_TOKEN` | `nautobot_group.yml` | Token for the credential store when `BAO_TOKEN` is empty. |
+| `OPENHANDS_AUTOMATION_ORG_ID` | `vikunja_group.yml` | Organization id of the OpenHands events route. |
+| `VIKUNJA_AGENT_PROJECT_SETS` | `vikunja` role | JSON object the role merges into the project sets of the agent roles. |
+| `DIFY_VIKUNJA_CLERK_ALLOWED_PROJECTS` | `vikunja` role | JSON list of projects the clerk role may reach. |
+| `VIKUNJA_DB_PASSWORD`, `VIKUNJA_JWT_SECRET` | `vikunja` role | Database password and signing secret; the values read the credential store instead. |
+| `VIKUNJA_ADMIN_PASSWORD` | `vikunja` role | Admin password; the value reads the credential store instead. |
+| `VIKUNJA_SVC_MCP_RO_PASSWORD`, `VIKUNJA_SVC_MCP_RW_PASSWORD` | `vikunja` role | MCP service user passwords; the values read the credential store. |
+| `VIKUNJA_OPENHANDS_PASSWORD` | `vikunja` role | Password of the OpenHands bot; the value reads the credential store. |
+| `VIKUNJA_TASK_WEBHOOK_SECRET`, `VIKUNJA_TASK_EVENTS_PASSWORD` | `vikunja` role | Webhook signing secret; password of the task events identity. |
+| `ZAMMAD_DB_PASSWORD`, `ZAMMAD_ADMIN_PASSWORD` | `zammad` role | Database and admin passwords; the values read the credential store. |
+| `ZAMMAD_API_TOKEN`, `ZAMMAD_AI_API_TOKEN`, `ZAMMAD_AI_MODEL` | `zammad` role | Tokens of the Hermes agent and the AI account, and the model name. |
+| `ZAMMAD_LLM_ROUTER_KEY` | `zammad` role | Key for the LLM router. |
+| `ZAMMAD_SPLUNK_API_TOKEN`, `ZAMMAD_NTFY_API_TOKEN`, `ZAMMAD_CRIBL_API_TOKEN` | `zammad` role | Tokens of three service accounts. |
+
+| `NAUTOBOT_EXPORT_S3_ENDPOINT` | `nautobot` role | Endpoint the export is written to. |
+| `NAUTOBOT_EXPORT_S3_ACCESS_KEY`, `NAUTOBOT_EXPORT_S3_SECRET_KEY` | `nautobot` role | Key of the account that writes the export. |
+| `NAUTOBOT_ONBOARD_LOCATION`, `NAUTOBOT_ONBOARD_PLATFORM`, `NAUTOBOT_ONBOARD_TARGETS` | `nautobot` role | Inputs of a device onboarding run. |
+| `NAUTOBOT_ONBOARD_USERNAME`, `NAUTOBOT_ONBOARD_PASSWORD` | `nautobot` role | Login and password of the account that runs a device onboarding run. |
+| `NAUTOBOT_SEED_HARDWARE`, `NAUTOBOT_SEED_NETWORKS` | `nautobot` role | Switches of the seed runs for hardware and for networks. |
+| `ANSIBLE_PROXMOX_DRIVES`, `ANSIBLE_PROXMOX_HOSTS` | `nautobot` role | Inputs the role reads in its defaults. |
+| `TERRAFORM_PROXMOX_SOPS`, `TOFU_UNIFI_FIXED_IPS` | `nautobot` role | Paths the role reads in its defaults. |
+| `PROXMOX_NTP_SERVERS` | guest baseline | Comma-separated list of time servers. The roles of the cluster otherwise derive them from the nodes. |
+| `YOUTRACK_AGENT_CLERK_TEAM_PROJECTS` | YouTrack Hub play | Comma-separated project keys of the agent clerk teams. |
+
+The variables of the two YouTrack declaration playbooks are listed in their own sections.
+
+## Checks
+
+```sh
+ansible-playbook playbooks/site.yml --syntax-check
+PROXMOX_SUBDOMAIN=example.test TOFU_INVENTORY_PATH="$PWD/tests/fixtures/inventory.json" \
+  ansible-playbook -i inventory/hosts.yml tests/verify_inventory.yml
+pytest tests
+ansible-lint
+yamllint .
+markdownlint-cli2
+```
+
+The sample inventory under `tests/fixtures/` holds invented names and addresses. The Python tests render the values of
+the three groups.
 
 ## Declaration document
 
@@ -35,7 +134,7 @@ shape. Its values are invented.
 
 The role README files list the fields of each entry.
 
-## Environment variables
+## Environment variables of the four services
 
 The converge playbook, `site.yml`, stops before it contacts a server when a required variable is missing. The repo holds
 no value for any of these. It holds only the names. The export playbook's variables are listed in its own section.

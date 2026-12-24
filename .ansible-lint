@@ -9,3 +9,7 @@ exclude_paths:
   - venv
   - "**/*.enc.yaml"
   - "**/*.enc.yml"
+
+# File type overrides - tell linter the correct type for files in non-standard locations
+kinds:
+  - playbook: "**/load_tofu.yml"

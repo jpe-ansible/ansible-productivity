@@ -1,0 +1,41 @@
+---
+# The published inventory, for the values and roles that read it on a guest.
+tofu_data: "{{ hostvars['localhost']['tofu_data'] }}"
+
+# System
+ansible_become: true
+ansible_become_method: sudo
+
+# Shared trust bundle for OpenBao API clients.
+openbao_ca_path: >-
+  {{ lookup('env', 'BAO_CACERT')
+     | default('/etc/ssl/certs/ca-certificates.crt', true) }}
+
+# Cribl Edge HEC input listener port for the netmon Telegraf push path
+# (jacobpevans.observability.netmon -> roles/cribl_edge). Reuses the standard Splunk-HEC port from
+# the tofu constants so the value stays DRY across both roles; falls back to
+# 8088 when tofu_data is absent (e.g. molecule).
+cribl_hec_input_port: >-
+  {{ hostvars['localhost']['tofu_data']['constants']['service_ports']['splunk_hec']
+     | default(8088) }}
+
+# One routing authority for the shared apps PostgreSQL cluster and all of its
+# clients. Keeping this scoped name in all.yml makes it visible to the
+# postgres, Nautobot, Vikunja, and Zammad groups without exposing those hosts
+# to each other's role vars. Override this one value for a deliberate apps-tier
+# failover; unrelated PostgreSQL tiers do not consume it.
+postgres_apps_primary_host: >-
+  {{ lookup('env', 'POSTGRES_APPS_PRIMARY_HOST') | default('postgres-apps', true) }}
+
+# Ingress domain — every Traefik-fronted vhost lives under this name.
+#
+# NOT tofu_data.domain: that is the apex zone, where DHCP guest leases and
+# direct guest FQDNs live. Technitium serves fronted names only under this
+# subdomain, so a fronted URL built from the apex resolves to the bare guest
+# or nowhere at all, silently bypassing TLS and the Authelia gate.
+ingress_domain: "{{ lookup('env', 'PROXMOX_SUBDOMAIN') }}"
+
+# The Vikunja project that holds the OpenHands task queue. The openhands host
+# pulls tasks from it and the vikunja host scopes the openhands agent role to
+# it, so both groups read this one value.
+openhands_vikunja_task_project_id: 90
