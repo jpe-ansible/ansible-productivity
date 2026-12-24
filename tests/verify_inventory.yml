@@ -67,3 +67,66 @@
           - nautobot_web_port | int == 8080
           - tofu_data.domain == 'example.test'
           - server_db_host == nautobot_db_host
+
+# Loads the values in the order of a run: role defaults, then all.yml, then the
+# group's file. A name that neither the role nor this repository defines stops here.
+- name: Verify that every default and value renders
+  hosts: vikunja_group:zammad_group:nautobot_group
+  gather_facts: false
+  vars:
+    verified_group: "{{ group_names | intersect(verified_roles.keys() | list) | first }}"
+    verified_roles:
+      vikunja_group: vikunja
+      zammad_group: zammad
+      nautobot_group: nautobot
+    verified_defaults: >-
+      {{ query('ansible.builtin.config', 'COLLECTIONS_PATHS') | flatten
+         | product(['/ansible_collections/jacobpevans/apps/roles/' ~ verified_roles[verified_group] ~ '/defaults'])
+         | map('join') | select('ansible.builtin.directory') | first }}
+    verified_files:
+      - "{{ playbook_dir }}/../inventory/group_vars/all.yml"
+      - "{{ playbook_dir }}/../inventory/group_vars/{{ verified_group }}.yml"
+    # Rendered only during a run: from gathered facts and from a value the role sets.
+    verified_at_run_time: [zammad_packager_repo, nautobot_env]
+  tasks:
+    - name: Read the names of the role defaults
+      ansible.builtin.include_vars:
+        dir: "{{ verified_defaults }}"
+        name: verified_default_values
+
+    - name: Keep the names of the defaults and of our values
+      ansible.builtin.set_fact:
+        verified_names: >-
+          {{ (verified_default_values.keys() | list)
+             | union(query('ansible.builtin.file', *verified_files) | map('from_yaml') | map('list') | flatten) }}
+
+    - name: Load the role defaults
+      ansible.builtin.include_vars:
+        dir: "{{ verified_defaults }}"
+
+    - name: Load our values over them
+      ansible.builtin.include_vars:
+        file: "{{ item }}"
+      loop: "{{ verified_files }}"
+
+    # The lookup renders the value and stops with an error at a name that
+    # nothing defines. The comparison itself is always true.
+    - name: Render each value
+      ansible.builtin.assert:
+        that: lookup('ansible.builtin.vars', item) | string | length >= 0
+        quiet: true
+      loop: "{{ verified_names | difference(verified_at_run_time) }}"
+      register: verified_values
+      ignore_errors: true
+
+    # The sample has no secrets; the error of a missing one names OpenBao.
+    - name: Require every value that needs no secret
+      ansible.builtin.assert:
+        that: verified_faults | length == 0
+        fail_msg: >-
+          {{ verified_faults | map(attribute='item') | zip(verified_faults | map(attribute='msg'))
+             | map('join', ': ') | list }}
+      vars:
+        verified_faults: >-
+          {{ verified_values.results | selectattr('failed', 'defined') | selectattr('failed')
+             | rejectattr('msg', 'search', 'OpenBao') | list }}

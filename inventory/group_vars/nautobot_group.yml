@@ -105,6 +105,7 @@ nautobot_collection_pve_api_url: >-
           (
             tofu_data.nodes
             | dict2items
+            | selectattr('value.commissioned', 'defined')
             | selectattr('value.commissioned', 'equalto', true)
             | list
           )

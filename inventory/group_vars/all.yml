@@ -38,6 +38,9 @@ ingress_domain: >-
      | default(undef(), true)
      | mandatory('PROXMOX_SUBDOMAIN is not set') }}
 
+# Host name of the central sign-in; Vikunja and Nautobot build its address from it.
+authelia_hostname: "{{ tofu_data.containers.authelia.hostname }}"
+
 # The Vikunja project that holds the OpenHands task queue. The vikunja role
 # limits the agent role of OpenHands to it.
 openhands_vikunja_task_project_id: 90
