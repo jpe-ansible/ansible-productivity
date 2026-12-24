@@ -91,6 +91,9 @@ zammad_clerk_api_token: >-
   {{ bao_apps_secrets.zammad_clerk_api_token
      | default(undef(), true)
      | mandatory('ZAMMAD_CLERK_API_TOKEN missing: OpenBao fetch did not supply it') }}
+# Groups the clerk reads and never writes.
+zammad_clerk_read_groups:
+  - Media
 
 # Publish the app-agent write token to agent-tier/zammad-write
 # (roles/zammad/tasks/main.yml). The two shared MCP publishes stay off. Needs
