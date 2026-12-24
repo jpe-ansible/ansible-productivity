@@ -53,7 +53,7 @@ each into its own group.
 
 | File | Holds |
 | --- | --- |
-| `all.yml` | Published inventory, `ansible_become`, ingress domain, OpenBao trust bundle, apps PostgreSQL primary, event input port, OpenHands task project. |
+| `all.yml` | Published inventory, `ansible_become`, ingress domain, sign-in host, OpenBao trust bundle, PostgreSQL primary, event port, OpenHands project. |
 | `vikunja_group.yml` | Values the `vikunja` role reads: database, signing secret, service users, webhooks, token switches. |
 | `zammad_group.yml` | Values the `zammad` role reads: web and SMTP ports, database, user interface address, tokens. |
 | `nautobot_group.yml` | Values the `nautobot` role reads: web port, database, user interface address, backup repository. |
@@ -124,8 +124,8 @@ yamllint .
 markdownlint-cli2
 ```
 
-The sample inventory holds invented names and addresses. The Python tests render the values of the three groups and
-check the order, isolation and tags of the plays.
+The sample inventory holds invented names and addresses. `tests/verify_inventory.yml` renders the values of the three
+groups and the defaults of their roles. The Python tests check the order, isolation and tags of the plays, and single values.
 
 ## Declaration document
 
