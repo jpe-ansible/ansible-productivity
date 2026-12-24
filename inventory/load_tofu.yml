@@ -1,0 +1,36 @@
+---
+# Loads the published infrastructure inventory and adds the containers this
+# repository works with. Managed hosts never live in the static inventory.
+- name: Load infrastructure inventory
+  hosts: localhost
+  become: false
+  gather_facts: false
+  tags: always
+  vars:
+    ansible_become: false
+    ansible_python_interpreter: auto_silent
+  tasks:
+    - name: Resolve the published inventory
+      ansible.builtin.include_role:
+        name: dryvist.homelab.inventory_resolve
+      vars:
+        inventory_resolve_required_keys: [constants, containers, docker_vms, nodes, domain]
+
+    - name: Add the containers this repository works with
+      ansible.builtin.include_role:
+        name: dryvist.homelab.inventory_resolve
+        tasks_from: add_containers
+      vars:
+        inventory_resolve_container_groups:
+          vikunja_group: [vikunja]
+          zammad_group: [zammad]
+          nautobot_group: [nautobot]
+
+    - name: Add the virtual machine whose name our values read
+      ansible.builtin.include_role:
+        name: dryvist.homelab.inventory_resolve
+        tasks_from: add_vms
+      vars:
+        inventory_resolve_vm_groups:
+          # Vikunja sends its events to this machine; no play here changes it.
+          openhands_host: [openhands]

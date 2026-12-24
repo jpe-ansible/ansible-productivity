@@ -1,0 +1,263 @@
+---
+- name: Load infrastructure inventory
+  ansible.builtin.import_playbook: ../inventory/load_tofu.yml
+
+- name: Configure the baseline of our guests
+  ansible.builtin.import_playbook: jacobpevans.platform.baseline
+  vars:
+    baseline_hosts: vikunja_group:zammad_group:nautobot_group
+
+# The YouTrack play runs on localhost and reads the same values.
+- name: Read the private values of our services
+  hosts: localhost:vikunja_group:zammad_group:nautobot_group
+  become: false
+  gather_facts: false
+  vars:
+    ansible_become: false
+  tags: always
+  tasks:
+    - name: Read our OpenBao domains
+      ansible.builtin.import_tasks: tasks/app_secrets.yml
+
+- name: Configure Nautobot IPAM/DCIM
+  hosts: nautobot_group
+  become: true
+  gather_facts: false
+  tags:
+    - nautobot
+  tasks:
+    - name: Converge nautobot (isolated — failure does not abort downstream plays)
+      block:
+        - name: Gather facts
+          ansible.builtin.include_tasks: tasks/gather.yml
+        - name: Include nautobot role
+          ansible.builtin.include_role:
+            name: jacobpevans.apps.nautobot
+      rescue:
+        - name: Record isolated failure and continue
+          ansible.builtin.include_tasks: tasks/record_isolated_failure.yml
+          vars:
+            _isolated_play_name: nautobot
+
+# Native single-binary install, state in the shared native Postgres cluster.
+# Requires DNS (for the postgres/vikunja FQDNs) and Postgres to have already
+# converged.
+- name: Configure Vikunja task management
+  hosts: vikunja_group
+  become: true
+  gather_facts: false
+  tags:
+    - vikunja
+    - projects
+    - collaboration
+  tasks:
+    - name: Converge vikunja (isolated — failure does not abort downstream plays)
+      block:
+        - name: Load the caller registry for the agent role logins
+          ansible.builtin.include_tasks: tasks/load_agent_callers.yml
+        - name: Include vikunja role
+          ansible.builtin.include_role:
+            name: jacobpevans.apps.vikunja
+      rescue:
+        - name: Record isolated failure and continue
+          ansible.builtin.include_tasks: tasks/record_isolated_failure.yml
+          vars:
+            _isolated_play_name: vikunja
+
+# Native packager.io DEB with a colocated Elasticsearch + Redis, state in the
+# shared native Postgres cluster. Requires DNS and Postgres to have converged
+# first. gather_facts is on: the role derives the packager.io apt repo from the
+# distribution major version fact.
+- name: Configure Zammad ITSM
+  hosts: zammad_group
+  become: true
+  gather_facts: false
+  tags:
+    - zammad
+    - itsm
+    - incident
+  tasks:
+    - name: Converge zammad (isolated — failure does not abort downstream plays)
+      block:
+        - name: Gather facts
+          ansible.builtin.include_tasks: tasks/gather.yml
+        - name: Include zammad role
+          ansible.builtin.include_role:
+            name: jacobpevans.apps.zammad
+      rescue:
+        - name: Record isolated failure and continue
+          ansible.builtin.include_tasks: tasks/record_isolated_failure.yml
+          vars:
+            _isolated_play_name: zammad
+
+# Vikunja project webhooks on their own, imported after the collaboration apps.
+# Each play runs only with its own tag; the `never` tag keeps a normal converge
+# from matching it. import_role is static, so the inner tasks inherit the play's
+# tags.
+
+# Read-only webhook status; runs only with --tags vikunja_webhook_status.
+- name: Report the Vikunja project webhooks
+  hosts: vikunja_group
+  become: true
+  gather_facts: false
+  tags: [never, vikunja_webhook_status]
+  tasks:
+    - name: Import the vikunja webhook status tasks
+      ansible.builtin.import_role:
+        name: jacobpevans.apps.vikunja
+        tasks_from: webhook_status.yml
+
+# Reconciles only the declared project webhooks; runs only with --tags vikunja_task_webhooks.
+- name: Reconcile the Vikunja project webhooks
+  hosts: vikunja_group
+  become: true
+  gather_facts: false
+  tags: [never, vikunja_task_webhooks]
+  tasks:
+    - name: Import the vikunja project webhook tasks
+      ansible.builtin.import_role:
+        name: jacobpevans.apps.vikunja
+        tasks_from: task_webhooks.yml
+
+# Forced-failure test for the OpenHands event-delivery alert; runs only with
+# --tags vikunja_openhands_events_probe. The events route accepts only the
+# Vikunja guest's network, so the request is sent from that guest. It carries
+# no signature, so the receiver refuses it, which is the failure the alert counts.
+- name: Send one unsigned delivery to the OpenHands events route
+  hosts: vikunja_group
+  become: true
+  gather_facts: false
+  tags: [never, vikunja_openhands_events_probe]
+  tasks:
+    - name: Post an unsigned task event and expect the receiver to refuse it
+      ansible.builtin.uri:
+        url: "{{ vikunja_task_webhooks[0].target_url }}"
+        method: POST
+        body_format: json
+        body: {event_name: task.comment.created, data: {task: {id: 0}}}
+        status_code: [400, 401, 403, 422]
+      register: vikunja_openhands_events_probe
+      when: "'/api/automation/' in vikunja_task_webhooks[0].target_url"
+
+    - name: Report the receiver's refusal
+      ansible.builtin.debug:
+        msg: "status {{ vikunja_openhands_events_probe.status | default('skipped: no webhook declared') }}"
+
+# YouTrack Hub settings (the YouTrack OCI instance is managed elsewhere). The
+# role only reconciles Hub settings through its HTTPS API.
+- name: Configure YouTrack Hub settings
+  hosts: localhost
+  connection: local
+  become: false
+  gather_facts: false
+  # `never`: runs only from its own template (--tags youtrack), so a full or
+  # --limit converge never needs the apps domain on the controller for it.
+  tags:
+    - never
+    - youtrack
+  vars:
+    # group_vars/all.yml sets `ansible_become: true` (an inventory variable),
+    # which outranks the play keyword above; this play runs only on the controller.
+    ansible_become: false
+    # The role default is false; this play is the deployment that publishes the value.
+    youtrack_agent_token_publish_openbao: true
+    youtrack_admin_api_token_publish_openbao: true
+    youtrack_agent_hub_roles:
+      - name: Agent Writer
+        copy_from: Contributor
+        deny:
+          - JetBrains.YouTrack.DELETE_ISSUE
+          - JetBrains.YouTrack.DELETE_COMMENT
+          - JetBrains.YouTrack.DELETE_ATTACHMENT_ISSUE
+          # Uploaders and article commenters can delete their own files and comments, so agents get neither.
+          - JetBrains.YouTrack.CREATE_ATTACHMENT_ISSUE
+          - JetBrains.YouTrack.CREATE_ARTICLE_COMMENT
+          - JetBrains.YouTrack.CREATE_ARTICLE
+    youtrack_agent_clerk_roles:
+      - role: Agent Writer
+    # Comma-separated project keys, supplied by the deploy environment.
+    youtrack_agent_clerk_teams: >-
+      {{ lookup('env', 'YOUTRACK_AGENT_CLERK_TEAM_PROJECTS') | default('', true)
+         | split(',') | map('trim') | select | list }}
+    youtrack_closure_log_enabled: true
+    youtrack_projects_declared:
+      - short_name: EVAL
+        name: Agent Acceptance
+        leader: admin
+        description: Scratch issues for automated YouTrack agent acceptance runs. Never real work.
+        time_tracking: true
+      - short_name: TEST
+        name: Test
+        leader: admin
+        description: Permanent open sandbox for anyone to try things. Never real work.
+        time_tracking: true
+    # The agent projects use the real projects' states plus Won't fix, the closure policy's target set.
+    youtrack_state_bundles_declared:
+      - name: Agent Tracker States
+        values:
+          - {name: Submitted, is_resolved: false}
+          - {name: Open, is_resolved: false}
+          - {name: To do, is_resolved: false}
+          - {name: Backlog, is_resolved: false}
+          - {name: In Progress, is_resolved: false}
+          - {name: Waiting, is_resolved: false}
+          - {name: Hold, is_resolved: false}
+          - {name: Done, is_resolved: true}
+          - {name: Canceled, is_resolved: true}
+          - {name: Duplicate, is_resolved: true}
+          - {name: "Won't fix", is_resolved: true}
+    # States stays the field's default bundle; an override sends the agent bundle in the attach request.
+    youtrack_custom_fields_declared:
+      - name: State
+        field_type: state[1]
+        bundle: States
+        projects: [EVAL, TEST]
+        project_overrides:
+          - {project: EVAL, bundle: Agent Tracker States}
+          - {project: TEST, bundle: Agent Tracker States}
+        can_be_empty: false
+        default_values: [Submitted]
+    bao_apps_secrets: >-
+      {{ hostvars['localhost'].openbao_secrets_by_domain['apps'] | default({}) }}
+    youtrack_hub_admin_token: >-
+      {{ bao_apps_secrets.youtrack_hub_admin_token
+         | default(undef(), true)
+         | mandatory('YOUTRACK_HUB_ADMIN_TOKEN missing: OpenBao fetch did not supply it') }}
+  tasks:
+    - name: Converge youtrack (isolated — failure does not abort downstream plays)
+      block:
+        - name: Include YouTrack Hub role
+          ansible.builtin.include_role:
+            name: jacobpevans.apps.youtrack
+      rescue:
+        - name: Record isolated failure and continue
+          ansible.builtin.include_tasks: tasks/record_isolated_failure.yml
+          vars:
+            _isolated_play_name: youtrack
+
+# End-of-run failure gate. Every independent app play above records its own
+# failures into site_isolated_failures (see tasks/record_isolated_failure.yml)
+# instead of letting them abort the rest of the run. This final play is what
+# makes the overall ansible-playbook exit code non-zero again when that
+# happened, so CI/cron/exit-code monitoring is never silently green on a real
+# failure.
+- name: Fail the run if any isolated play recorded a failure
+  hosts: localhost
+  gather_facts: false
+  tags:
+    - always
+  tasks:
+    # Failures are recorded host-locally (see tasks/record_isolated_failure.yml
+    # — a shared delegated fact would drop entries when hosts fail
+    # concurrently), so aggregate across every host's hostvars here.
+    - name: Surface isolated play failures
+      vars:
+        _all_isolated_failures: >-
+          {{ groups['all'] | union(['localhost'])
+             | map('extract', hostvars, 'site_isolated_failures')
+             | select('defined') | flatten }}
+      ansible.builtin.fail:
+        msg: >-
+          {{ _all_isolated_failures | length }} isolated play failure(s) —
+          the rest of site.yml still ran: {{ _all_isolated_failures | join('; ') }}
+      when: _all_isolated_failures | length > 0

@@ -1,11 +1,13 @@
 # AI Agents Configuration
 
-Ansible playbook repo. It loads one declaration document at run time and passes its sections to the roles of the
-public `jpe_ansible.youtrack` collection. It declares no values of its own.
+Ansible playbook repo. It deploys four services: Vikunja, Zammad and Nautobot in containers, and YouTrack through the
+web interface of its Hub. `playbooks/site.yml` loads the published inventory, reads the values under `inventory/` and
+passes them to the roles of public collections. The YouTrack playbooks load one declaration document at run time and
+pass its sections to the roles of the public `jpe_ansible.youtrack` collection.
 
 ## Rules
 
-- Do not add `.py`, `.sh`, or `.rb` files. Use Ansible modules, plugins and Jinja.
+- Python only for tests under `tests/`. Use Ansible modules, plugins and Jinja for everything else.
 - Use generic examples only: `https://youtrack.example.com`, the project short name `DEMO`, and invented names.
 - Never write a real host, address, bucket, secret path, token or declared value into this repo. Read each location
   from an environment variable, and name only the variable in the repo.

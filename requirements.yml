@@ -2,7 +2,7 @@
 collections:
   - name: https://github.com/jpe-ansible/ansible-youtrack.git
     type: git
-    version: v0.6.0
+    version: v0.14.1
   - name: https://github.com/jpe-ansible/homelab-contracts.git#/ansible/
     type: git
     version: v5
@@ -10,3 +10,37 @@ collections:
     version: 12.2.0
   - name: community.hashi_vault
     version: 7.1.0
+
+  # The vikunja, zammad, nautobot and youtrack roles.
+  - name: https://github.com/jpe-ansible/ansible-collection-apps.git
+    type: git
+    version: v0
+
+  # The guest baseline.
+  - name: https://github.com/jpe-ansible/ansible-collection-platform.git
+    type: git
+    version: v0
+
+  # Roles of the guest baseline.
+  - name: https://github.com/jpe-ansible/ansible-collection-observability.git
+    type: git
+    version: v0
+
+  # The server layer of the nautobot role.
+  - name: https://github.com/jpe-ansible/ansible-nautobot.git
+    type: git
+    version: v0
+
+  # The connection to a container that does not answer over ssh.
+  - name: community.proxmox
+    version: "2.1.0"
+
+  # The ipaddr filter, and json_query.
+  - name: ansible.utils
+    version: "6.1.1"
+  - name: community.general
+    version: "14.1.0"
+
+  # docker_compose_v2 and the other Docker modules of the guest baseline.
+  - name: community.docker
+    version: "5.4.2"
