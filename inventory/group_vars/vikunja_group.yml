@@ -55,8 +55,9 @@ vikunja_task_webhook_secret: >-
 vikunja_openhands_events_org_id: "{{ lookup('ansible.builtin.env', 'OPENHANDS_AUTOMATION_ORG_ID') }}"
 # Targets the ingress events route over HTTPS: no SSO on that one path, reachable only
 # from Vikunja's network, and the events endpoint verifies the HMAC signature.
-# The Inbox row (project 40) sends each new assignee to the agent gateway, signed with
-# the route-only secret. The OpenHands row stays first: its probe posts to row 0.
+# The Inbox row (project 40) sends each new assignee to the agent gateway. It names no
+# secret, so the role signs it with vikunja_task_webhook_secret. The OpenHands row stays
+# first: its probe posts to row 0.
 vikunja_task_webhooks: >-
   {{ ([] if vikunja_openhands_events_org_id | length == 0
      or (groups['openhands_host'] | default([]) | length) == 0 else

@@ -35,9 +35,8 @@ postgres_apps_primary_host: >-
 # or nowhere at all, silently bypassing TLS and the Authelia gate.
 ingress_domain: "{{ lookup('env', 'PROXMOX_SUBDOMAIN') }}"
 
-# The Vikunja project that holds the OpenHands task queue. The openhands host
-# pulls tasks from it and the vikunja host scopes the openhands agent role to
-# it, so both groups read this one value.
+# The Vikunja project that holds the OpenHands task queue. The vikunja role
+# limits the agent role of OpenHands to it.
 openhands_vikunja_task_project_id: 90
 
 # OpenBao domains our services read.

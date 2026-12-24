@@ -9,8 +9,9 @@ pass its sections to the roles of the public `jpe_ansible.youtrack` collection.
 
 - Python only for tests under `tests/`. Use Ansible modules, plugins and Jinja for everything else.
 - Use generic examples only: `https://youtrack.example.com`, the project short name `DEMO`, and invented names.
-- Never write a real host, address, bucket, secret path, token or declared value into this repo. Read each location
-  from an environment variable, and name only the variable in the repo.
+- Never write a real host, address, token or declared value into this repo. Read each location from an environment
+  variable, and name only the variable in the repo. The names under which our services find their secrets stand in
+  `inventory/group_vars/all.yml` and nowhere else.
 - Every task that handles a credential sets `no_log: true`.
 - Mint and delete the temporary Hub token only through `playbooks/tasks/temp_token_mint.yml` and
   `playbooks/tasks/temp_token_delete.yml`. A playbook includes them and never repeats their tasks.

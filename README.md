@@ -6,7 +6,7 @@ of a public collection.
 
 ## Services
 
-`playbooks/site.yml` runs these plays, in this order. Run it with the inventory file:
+`playbooks/site.yml` loads the inventory and then runs these plays, in this order. Run it with the inventory file:
 `ansible-playbook -i inventory/hosts.yml playbooks/site.yml`.
 
 | Play | Tags | Hosts | Role |

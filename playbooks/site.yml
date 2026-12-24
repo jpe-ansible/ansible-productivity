@@ -66,8 +66,8 @@
 
 # Native packager.io DEB with a colocated Elasticsearch + Redis, state in the
 # shared native Postgres cluster. Requires DNS and Postgres to have converged
-# first. gather_facts is on: the role derives the packager.io apt repo from the
-# distribution major version fact.
+# first. The first task gathers facts: the role derives the packager.io apt repo
+# from the distribution major version fact.
 - name: Configure Zammad ITSM
   hosts: zammad_group
   become: true
