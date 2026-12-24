@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.8.0](https://github.com/jpe-ansible/ansible-productivity/compare/v0.7.0...v0.8.0) (2026-12-24)
+
+
+### Features
+
+* **zammad:** name the groups in which the ticket clerk works ([#29](https://github.com/jpe-ansible/ansible-productivity/issues/29)) ([4ccb941](https://github.com/jpe-ansible/ansible-productivity/commit/4ccb9418a994b617c9098555f057296abe715fb2))
+
+
+### Bug Fixes
+
+* name the host of the central sign-in ([#26](https://github.com/jpe-ansible/ansible-productivity/issues/26)) ([708a3e1](https://github.com/jpe-ansible/ansible-productivity/commit/708a3e1ce9582caeec7260172906b69765c03b3e))
+
 ## [0.7.0](https://github.com/jpe-ansible/ansible-productivity/compare/v0.6.1...v0.7.0) (2026-12-24)
 
 
