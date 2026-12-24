@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/jpe-ansible/ansible-productivity/compare/v0.5.2...v0.6.0) (2026-12-24)
+
+
+### Features
+
+* **productivity:** deploy Vikunja, Zammad, Nautobot and YouTrack ([#22](https://github.com/jpe-ansible/ansible-productivity/issues/22)) ([e37fd58](https://github.com/jpe-ansible/ansible-productivity/commit/e37fd58c9af4d63ab8ed452b0852c01da3f25360))
+
 ## [0.5.2](https://github.com/jpe-ansible/ansible-productivity-apps/compare/v0.5.1...v0.5.2) (2026-12-12)
 
 
