@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/jpe-ansible/ansible-productivity/compare/v0.6.0...v0.6.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **ansible:** print the time of each task and bound a hanging one ([#24](https://github.com/jpe-ansible/ansible-productivity/issues/24)) ([0bb910a](https://github.com/jpe-ansible/ansible-productivity/commit/0bb910abc2381e4dc1e2a0a0bb5610282606711d))
+
 ## [0.6.0](https://github.com/jpe-ansible/ansible-productivity/compare/v0.5.2...v0.6.0) (2026-12-24)
 
 
