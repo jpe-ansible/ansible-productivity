@@ -1,0 +1,69 @@
+---
+# The loader gives each play its hosts and the values its roles read.
+#
+# Run (CI does): PROXMOX_SUBDOMAIN=example.test \
+#   TOFU_INVENTORY_PATH="$PWD/tests/fixtures/inventory.json" \
+#   ansible-playbook tests/verify_inventory.yml
+
+- name: Load the sample inventory
+  ansible.builtin.import_playbook: ../inventory/load_tofu.yml
+
+- name: Verify the hosts of each group
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Require one host per group and no host without a matching tag
+      ansible.builtin.assert:
+        that:
+          - groups.vikunja_group == ['task-a']
+          - groups.zammad_group == ['itsm-a']
+          - groups.nautobot_group == ['ipam-a']
+          - groups.openhands_host == ['agent-a']
+          - "'unrelated' not in groups['all']"
+          - "'spare-vm' not in groups['all']"
+
+- name: Verify the values the vikunja role reads
+  hosts: vikunja_group
+  gather_facts: false
+  tasks:
+    - name: Require the database host and one webhook row while no organization id is set
+      vars:
+        vikunja_openhands_events_org_id: ''
+      ansible.builtin.assert:
+        that:
+          - vikunja_db_host.endswith('example.test')
+          - vikunja_task_webhooks | length == 1
+          - "'/api/automation/' not in vikunja_task_webhooks[0].target_url"
+
+    - name: Require the OpenHands row first when the organization id is set
+      vars:
+        vikunja_openhands_events_org_id: demo-org
+      ansible.builtin.assert:
+        that:
+          - vikunja_task_webhooks | length == 2
+          - >-
+            groups['openhands_host'][0] ~ '.' ~ ingress_domain
+            ~ '/api/automation/v1/events/demo-org/vikunja' in vikunja_task_webhooks[0].target_url
+          - "'/api/automation/' not in vikunja_task_webhooks[1].target_url"
+
+- name: Verify the values the zammad role reads
+  hosts: zammad_group
+  gather_facts: false
+  tasks:
+    - name: Require the two ports from the constants and the address of the user interface
+      ansible.builtin.assert:
+        that:
+          - zammad_web_port | int == 8080
+          - zammad_smtp_port | int == 1025
+          - zammad_ui_fqdn == 'zammad.example.test'
+
+- name: Verify the values the nautobot role reads
+  hosts: nautobot_group
+  gather_facts: false
+  tasks:
+    - name: Require the port from the constants, the published inventory and the database host of the server layer
+      ansible.builtin.assert:
+        that:
+          - nautobot_web_port | int == 8080
+          - tofu_data.domain == 'example.test'
+          - server_db_host == nautobot_db_host

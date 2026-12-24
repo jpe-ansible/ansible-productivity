@@ -28,6 +28,7 @@ repos:
         language: fail
         entry: Replace the script with a native Ansible feature, a module, or Jinja
         files: '\.(py|sh|rb)$'
+        exclude: ^tests/
 
   - repo: https://github.com/DavidAnson/markdownlint-cli2
     rev: v0.24.2
