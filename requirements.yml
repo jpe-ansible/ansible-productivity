@@ -35,6 +35,10 @@ collections:
   - name: community.proxmox
     version: "2.1.0"
 
+  # The callback that prints the time of each task.
+  - name: ansible.posix
+    version: "2.2.2"
+
   # The ipaddr filter, and json_query.
   - name: ansible.utils
     version: "6.1.1"
