@@ -2,10 +2,11 @@
   "domain": "example.test",
   "nodes": { "node-a": { "role": "node-a" } },
   "constants": {
-    "service_ports": { "splunk_hec": 8088, "zammad_web": 8080, "nautobot_web": 8080 },
+    "service_ports": { "splunk_hec": 8088, "zammad_web": 8080, "nautobot_web": 8080, "vikunja_web": 3456, "postgres_default": 5432 },
     "notification_ports": { "mailpit_smtp": 1025 }
   },
   "containers": {
+    "authelia": { "vmid": 105, "node": "node-a", "ip": "192.0.2.15", "tags": [], "hostname": "sign-in" },
     "task-a": { "vmid": 101, "node": "node-a", "ip": "192.0.2.11", "tags": ["vikunja"] },
     "itsm-a": { "vmid": 102, "node": "node-a", "ip": "192.0.2.12", "tags": ["zammad"] },
     "ipam-a": { "vmid": 103, "node": "node-a", "ip": "192.0.2.13", "tags": ["nautobot"] },
