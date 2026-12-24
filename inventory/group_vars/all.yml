@@ -39,3 +39,41 @@ ingress_domain: "{{ lookup('env', 'PROXMOX_SUBDOMAIN') }}"
 # pulls tasks from it and the vikunja host scopes the openhands agent role to
 # it, so both groups read this one value.
 openhands_vikunja_task_project_id: 90
+
+# OpenBao domains our services read.
+app_secret_domains:
+  - name: apps
+    paths:
+      - apps/vikunja
+      # Signing key of the task webhook.
+      - path: apps/vikunja-task-webhook
+        optional: true
+      # Signing key of the OpenHands project webhook.
+      - path: apps/openhands
+        optional: true
+      - apps/zammad
+      - apps/nautobot
+      - apps/youtrack
+      # Client secrets for the central sign-in.
+      - apps/authelia
+      # Bot login and home channel of the YouTrack closure log.
+      - zone: ext-slack
+        service: youtrack
+        instance: main
+        access: rw
+        optional: true
+      - config: true
+        service: slack
+        instance: youtrack
+        optional: true
+  # Ticket login the tracker agents share.
+  - name: local-llm
+    paths:
+      - ai/hermes
+  # Encrypted copy of the Nautobot backups off site.
+  - name: nautobot_backup_b2
+    credential_domain: apps
+    paths:
+      - mount: secrets-external
+        path: backblaze/dryvist-nautobot-backups/rw
+        optional: true

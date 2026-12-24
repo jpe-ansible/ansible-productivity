@@ -7,7 +7,17 @@
   vars:
     baseline_hosts: vikunja_group:zammad_group:nautobot_group
 
-# The values of our services are read here.
+# The YouTrack play runs on localhost and reads the same values.
+- name: Read the private values of our services
+  hosts: localhost:vikunja_group:zammad_group:nautobot_group
+  become: false
+  gather_facts: false
+  vars:
+    ansible_become: false
+  tags: always
+  tasks:
+    - name: Read our OpenBao domains
+      ansible.builtin.import_tasks: tasks/app_secrets.yml
 
 - name: Configure Nautobot IPAM/DCIM
   hosts: nautobot_group

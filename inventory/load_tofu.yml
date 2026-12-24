@@ -15,11 +15,6 @@
         name: dryvist.homelab.inventory_resolve
       vars:
         inventory_resolve_required_keys: [constants, containers, docker_vms, nodes, domain]
-        # The business applications publish their web routes in their own object.
-        # A run on a local inventory file reads nothing from the store.
-        inventory_resolve_ingress_sources: >-
-          {{ [] if inventory_resolve_path | length > 0
-             else [{'s3_uri': 's3://iac-inventory/apps/biz/docker/inventory.json'}] }}
 
     - name: Add the containers this repository works with
       ansible.builtin.include_role:
