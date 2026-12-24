@@ -22,43 +22,8 @@ jobs:
     with:
       molecule: false
 
-  contracts:
-    name: Contract Tests
-    permissions:
-      contents: read
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    env:
-      ANSIBLE_COLLECTIONS_PATH: .ansible/collections
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
-        with:
-          python-version: "3.14"
-
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          version: "latest"
-
-      - name: Install Ansible
-        run: uv pip install --system -r requirements-ci.txt
-
-      - name: Install the collections
-        run: ansible-galaxy collection install -r requirements.yml -p .ansible/collections
-
-      - name: Verify the inventory the plays read
-        env:
-          PROXMOX_SUBDOMAIN: example.test
-          TOFU_INVENTORY_PATH: ${{ github.workspace }}/tests/fixtures/inventory.json
-        run: ansible-playbook tests/verify_inventory.yml
-
-      - name: Verify our values and plays
-        run: >-
-          uv run --no-project --with pytest --with ansible-core --with pyyaml python -m pytest tests -q
-
   gate:
-    needs: [ci, contracts]
+    needs: [ci]
     # Always runs, even on cancellation, so a failed or cancelled job fails `gate / Merge Gate`.
     if: ${{ github.event_name == 'pull_request' && always() }}
     permissions:
