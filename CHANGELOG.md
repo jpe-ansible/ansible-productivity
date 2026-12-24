@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/jpe-ansible/ansible-productivity/compare/v0.6.1...v0.7.0) (2026-12-24)
+
+
+### Features
+
+* **zammad:** let the ticket clerk read the Media group ([#27](https://github.com/jpe-ansible/ansible-productivity/issues/27)) ([c9f8baf](https://github.com/jpe-ansible/ansible-productivity/commit/c9f8baf326bbe84f1b802f33337779dba8469a37))
+
 ## [0.6.1](https://github.com/jpe-ansible/ansible-productivity/compare/v0.6.0...v0.6.1) (2026-12-24)
 
 
