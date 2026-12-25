@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.1](https://github.com/jpe-ansible/ansible-productivity/compare/v0.8.0...v0.8.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* check our values for YouTrack, Vikunja and Zammad here ([#31](https://github.com/jpe-ansible/ansible-productivity/issues/31)) ([1a41c6f](https://github.com/jpe-ansible/ansible-productivity/commit/1a41c6f4e2ce0f813b314cc2b597579c67d8bb84))
+
 ## [0.8.0](https://github.com/jpe-ansible/ansible-productivity/compare/v0.7.0...v0.8.0) (2026-12-24)
 
 
