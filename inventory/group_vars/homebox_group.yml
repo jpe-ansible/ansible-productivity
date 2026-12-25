@@ -24,6 +24,13 @@ homebox_options_allow_registration: "{{ not (homebox_first_account_created | boo
 
 # Mint and publish the Homebox service API key during converge.
 homebox_api_key_publish_openbao: true
+homebox_app_secret:
+  zone: int
+  service: homebox
+  instance: main
+  access: rw
+homebox_api_key_openbao_mount: "{{ homebox_app_secret | dryvist.homelab.secret_path('mount') }}"
+homebox_api_key_openbao_path: "{{ homebox_app_secret | dryvist.homelab.secret_path('path') }}"
 # The admin login the API key mint signs in with (OpenBao apps domain).
 homebox_admin_email: "{{ bao_homebox_secrets.homebox_admin_email | default('', true) }}"
 homebox_admin_password: "{{ bao_homebox_secrets.homebox_admin_password | default('', true) }}"
