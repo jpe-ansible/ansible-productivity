@@ -48,3 +48,28 @@ def test_the_clerk_reads_restricted_issues_only_in_the_named_projects(monkeypatc
         {"project": "ONE", "role": "Agent Restricted Writer"},
         {"project": "TWO", "role": "Agent Restricted Writer"},
     ]
+
+
+def test_state_bundle_changes_touch_only_the_agent_projects():
+    play_vars = _play_vars()
+    agent_projects = {"EVAL", "TEST"}
+    bundle_names = {bundle["name"] for bundle in play_vars["youtrack_state_bundles_declared"]}
+
+    for field in play_vars.get("youtrack_custom_fields_reset", []):
+        assert set(field.get("detach_from", [])) <= agent_projects
+        assert not field.get("projects") and not field.get("project_overrides")
+    for field in play_vars["youtrack_custom_fields_declared"]:
+        assert set(field.get("projects", [])) <= agent_projects
+        # The field keeps the built-in default bundle, so projects without an override keep theirs.
+        assert field["bundle"] == "States"
+        overrides = {entry["project"]: entry["bundle"] for entry in field.get("project_overrides", [])}
+        assert set(overrides) == set(field.get("projects", []))
+        assert set(overrides.values()) <= bundle_names
+
+
+def test_only_the_agent_projects_are_declared_and_both_track_time():
+    # The acceptance suite logs work items on EVAL; the role changes time tracking only on declared projects.
+    projects = {project["short_name"]: project for project in _play_vars()["youtrack_projects_declared"]}
+
+    assert set(projects) == {"EVAL", "TEST"}
+    assert all(project.get("time_tracking") is True for project in projects.values())
