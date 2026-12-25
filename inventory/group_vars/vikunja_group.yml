@@ -49,6 +49,9 @@ vikunja_oidc_client_secret: >-
 vikunja_task_webhook_secret: >-
   {{ (bao_apps_secrets | default({})).get('vikunja_task_webhook_secret', '') }}
 
+# Each Hermes agent has one board of its own.
+vikunja_agent_boards_enabled: true
+
 # The OpenHands trigger project's webhook to the OpenHands `vikunja` event source,
 # signed with the secret that host verifies. The events URL's org_id lives in the
 # platform env document; no row is declared until it is set.
