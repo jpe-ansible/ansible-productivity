@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/jpe-ansible/ansible-productivity/compare/v0.9.0...v0.10.0) (2026-12-25)
+
+
+### Features
+
+* **vikunja:** turn on one board per Hermes agent ([#36](https://github.com/jpe-ansible/ansible-productivity/issues/36)) ([fba8080](https://github.com/jpe-ansible/ansible-productivity/commit/fba8080bfb65ccf0233b9e6ea8fdd9f66030faeb))
+
 ## [0.9.0](https://github.com/jpe-ansible/ansible-productivity/compare/v0.8.1...v0.9.0) (2026-12-25)
 
 
