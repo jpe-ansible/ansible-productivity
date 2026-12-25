@@ -18,6 +18,7 @@
           - groups.vikunja_group == ['task-a']
           - groups.zammad_group == ['itsm-a']
           - groups.nautobot_group == ['ipam-a']
+          - groups.leantime_group == ['plan-a']
           - groups.openhands_host == ['agent-a']
           - "'unrelated' not in groups['all']"
           - "'spare-vm' not in groups['all']"
@@ -71,7 +72,7 @@
 # Loads the values in the order of a run: role defaults, then all.yml, then the
 # group's file. A name that neither the role nor this repository defines stops here.
 - name: Verify that every default and value renders
-  hosts: vikunja_group:zammad_group:nautobot_group
+  hosts: vikunja_group:zammad_group:nautobot_group:leantime_group
   gather_facts: false
   vars:
     verified_group: "{{ group_names | intersect(verified_roles.keys() | list) | first }}"
@@ -79,6 +80,7 @@
       vikunja_group: vikunja
       zammad_group: zammad
       nautobot_group: nautobot
+      leantime_group: leantime
     verified_defaults: >-
       {{ query('ansible.builtin.config', 'COLLECTIONS_PATHS') | flatten
          | product(['/ansible_collections/jacobpevans/apps/roles/' ~ verified_roles[verified_group] ~ '/defaults'])
@@ -87,7 +89,7 @@
       - "{{ playbook_dir }}/../inventory/group_vars/all.yml"
       - "{{ playbook_dir }}/../inventory/group_vars/{{ verified_group }}.yml"
     # Rendered only during a run: from gathered facts and from a value the role sets.
-    verified_at_run_time: [zammad_packager_repo, nautobot_env]
+    verified_at_run_time: [zammad_packager_repo, nautobot_env, leantime_php_version]
   tasks:
     - name: Read the names of the role defaults
       ansible.builtin.include_vars:

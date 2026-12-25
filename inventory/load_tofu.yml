@@ -25,6 +25,7 @@
           vikunja_group: [vikunja]
           zammad_group: [zammad]
           nautobot_group: [nautobot]
+          leantime_group: [leantime]
 
     - name: Add the virtual machine whose name our values read
       ansible.builtin.include_role:

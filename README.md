@@ -1,7 +1,7 @@
 # ansible-productivity-apps
 
-Ansible playbooks that make productivity apps match a declared configuration. The repository deploys four services:
-Vikunja, Zammad and Nautobot in containers, and YouTrack through the web interface of its Hub. Each play passes
+Ansible playbooks that make productivity apps match a declared configuration. The repository deploys five services:
+Vikunja, Zammad, Nautobot and Leantime in containers, and YouTrack through the web interface of its Hub. Each play passes
 its values to a role of a public collection.
 
 ## Services
@@ -11,11 +11,12 @@ its values to a role of a public collection.
 
 | Play | Tags | Hosts | Role |
 | --- | --- | --- | --- |
-| Configure the baseline of our guests | none | `vikunja_group`, `zammad_group`, `nautobot_group` | `jacobpevans.platform.baseline` |
-| Read the private values of our services | `always` | `localhost` and the three guest groups | `dryvist.homelab.openbao_secrets` |
+| Configure the baseline of our guests | none | `vikunja_group`, `zammad_group`, `nautobot_group`, `leantime_group` | `jacobpevans.platform.baseline` |
+| Read the private values of our services | `always` | `localhost` and the four guest groups | `dryvist.homelab.openbao_secrets` |
 | Configure Nautobot IPAM/DCIM | `nautobot` | `nautobot_group` | `jacobpevans.apps.nautobot` |
 | Configure Vikunja task management | `vikunja`, `projects`, `collaboration` | `vikunja_group` | `jacobpevans.apps.vikunja` |
 | Configure Zammad ITSM | `zammad`, `itsm`, `incident` | `zammad_group` | `jacobpevans.apps.zammad` |
+| Configure Leantime project management | `leantime`, `projects`, `collaboration` | `leantime_group` | `jacobpevans.apps.leantime` |
 | Report the Vikunja project webhooks | `vikunja_webhook_status` | `vikunja_group` | `jacobpevans.apps.vikunja` |
 | Reconcile the Vikunja project webhooks | `vikunja_task_webhooks` | `vikunja_group` | `jacobpevans.apps.vikunja` |
 | Send one unsigned delivery to the OpenHands events route | `vikunja_openhands_events_probe` | `vikunja_group` | none |
@@ -40,15 +41,14 @@ plays run; the last play fails the run when any recorded one. The root `site.yml
 ansible-galaxy collection install -r requirements.yml -p .ansible/collections
 ```
 
-It pins the `jpe_ansible.youtrack`, `dryvist.homelab`, `amazon.aws` and `community.hashi_vault` collections, and those
-of the four service roles, the guest baseline, and their modules and filters. Our own collections follow their `v0`
-tag, which moves only with a reviewed release.
+It pins the collections of the declaration playbook, the service roles and the guest baseline. Our own collections
+follow their `v0` tag, which moves only with a reviewed release.
 
 ## Inventory and values
 
 `inventory/hosts.yml` holds the controller and the Python interpreter of the guests. Managed hosts never live in the
 static inventory: `inventory/load_tofu.yml` loads the published inventory with the `dryvist.homelab.inventory_resolve`
-role and adds the containers tagged `vikunja`, `zammad` and `nautobot` and the virtual machine tagged `openhands`,
+role and adds the containers tagged `vikunja`, `zammad`, `nautobot` and `leantime` and the virtual machine tagged `openhands`,
 each into its own group.
 
 | File | Holds |
@@ -57,6 +57,7 @@ each into its own group.
 | `vikunja_group.yml` | Values the `vikunja` role reads: database, signing secret, service users, webhooks, token switches. |
 | `zammad_group.yml` | Values the `zammad` role reads: web and SMTP ports, database, user interface address, tokens. |
 | `nautobot_group.yml` | Values the `nautobot` role reads: web port, database, user interface address, backup repository. |
+| `leantime_group.yml` | Its database, session and sign-in secrets. |
 
 Every secret comes from the credential store at run time. A value that ends in `mandatory(...)` stops the play when
 the store did not supply it, rather than rendering an empty credential.
@@ -124,8 +125,8 @@ yamllint .
 markdownlint-cli2
 ```
 
-The sample inventory holds invented names and addresses. `tests/verify_inventory.yml` renders the values of the three
-groups and the defaults of their roles. The Python tests check the order, isolation and tags of the plays, and single values.
+`tests/verify_inventory.yml` renders the values of the four
+groups and the defaults of their roles. The Python tests check the order, isolation and tags of the plays.
 
 ## Declaration document
 
@@ -156,8 +157,7 @@ both, and the export playbook includes them too.
 `jpe_ansible.youtrack.export` role. It reads the admin Hub credential from the store, finds the admin login and the
 YouTrack service unless `YOUTRACK_HUB_SERVICE_ID` is set, creates one token scoped to that service, exports with it,
 and deletes it by id, also when the export fails. Those two writes are the only ones; every other request is a read. In
-check mode the play stops before the token is created, because an export cannot be simulated. It is not part of
-`site.yml`; run it on demand.
+check mode the play stops before the token is created. `site.yml` does not include it; run it on demand.
 
 ```sh
 ansible-playbook playbooks/youtrack_export.yml
