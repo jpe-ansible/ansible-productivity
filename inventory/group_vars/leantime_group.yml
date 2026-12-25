@@ -1,5 +1,6 @@
 ---
-# Both secrets stand in one entry, named by its parts. The role stops the run when one is missing.
+# The database and session secrets stand in one entry, named by its parts. The client secret
+# comes from the apps domain. A missing one stops the play.
 leantime_leaf: {service: leantime, instance: main, access: rw}
 
 leantime_db_password: >-

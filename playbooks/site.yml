@@ -90,8 +90,8 @@
           vars:
             _isolated_play_name: zammad
 
-# Native install: nginx, PHP and a local MariaDB. The play reads its two secrets
-# itself, so a missing one stops only Leantime.
+# Native install: nginx, PHP and a local MariaDB. The play reads the database
+# and session secrets itself, so a missing one stops only Leantime.
 - name: Configure Leantime project management
   hosts: leantime_group
   become: true
