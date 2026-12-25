@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.9.0](https://github.com/jpe-ansible/ansible-productivity/compare/v0.8.1...v0.9.0) (2026-12-25)
+
+
+### Features
+
+* **leantime:** deploy Leantime from this repository ([78e9a14](https://github.com/jpe-ansible/ansible-productivity/commit/78e9a147f3f1b0d5cc1395782c80e2e7d39ab70e))
+* **leantime:** deploy Leantime from this repository ([#34](https://github.com/jpe-ansible/ansible-productivity/issues/34)) ([1e55fae](https://github.com/jpe-ansible/ansible-productivity/commit/1e55fae4f47f9e61b8cf78e416b5877493ac35b8))
+
 ## [0.8.1](https://github.com/jpe-ansible/ansible-productivity/compare/v0.8.0...v0.8.1) (2026-12-25)
 
 
