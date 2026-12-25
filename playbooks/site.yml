@@ -218,15 +218,20 @@
         add:
           - JetBrains.YouTrack.READ_HIDDEN_STUFF
           - JetBrains.YouTrack.PRIVATE_READ_ISSUE
-    # Comma-separated project keys, supplied by the deploy environment.
+    # Comma-separated project keys, supplied by the deploy environment. The clerk holds a role in these projects only.
+    # The account is exclusive, so an empty list would remove every role; the run stops instead.
+    youtrack_agent_clerk_projects: >-
+      {{ (lookup('env', 'YOUTRACK_AGENT_CLERK_PROJECTS') | default('', true)
+          | split(',') | map('trim') | select | list)
+         or undef('YOUTRACK_AGENT_CLERK_PROJECTS is not set') }}
     youtrack_agent_clerk_restricted_projects: >-
       {{ lookup('env', 'YOUTRACK_AGENT_CLERK_RESTRICTED_PROJECTS') | default('', true)
          | split(',') | map('trim') | select | list }}
     youtrack_agent_clerk_roles: >-
-      {{ [{'role': 'Agent Writer'}]
-         + (dict(youtrack_agent_clerk_restricted_projects
-                 | zip(['Agent Restricted Writer'] * (youtrack_agent_clerk_restricted_projects | length)))
-            | dict2items(key_name='project', value_name='role')) }}
+      {{ dict(youtrack_agent_clerk_projects | zip(['Agent Writer'] * (youtrack_agent_clerk_projects | length)))
+         | combine(dict(youtrack_agent_clerk_restricted_projects
+                        | zip(['Agent Restricted Writer'] * (youtrack_agent_clerk_restricted_projects | length))))
+         | dict2items(key_name='project', value_name='role') }}
     youtrack_closure_log_enabled: true
     # The clerk's clients search with these tags and saved searches, which it does not own.
     youtrack_admin_sharing_declared:
