@@ -16,7 +16,12 @@ collections:
     type: git
     version: v0
 
-  # The guest baseline.
+  # The homebox role.
+  - name: https://github.com/jpe-ansible/ansible-collection-homebox.git
+    type: git
+    version: v0
+
+  # The guest baseline, and the PostgreSQL client of Homebox's backups.
   - name: https://github.com/jpe-ansible/ansible-collection-platform.git
     type: git
     version: v0
