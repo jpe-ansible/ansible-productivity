@@ -19,6 +19,7 @@
           - groups.zammad_group == ['itsm-a']
           - groups.nautobot_group == ['ipam-a']
           - groups.leantime_group == ['plan-a']
+          - groups.homebox_group == ['home-a']
           - groups.openhands_host == ['agent-a']
           - "'unrelated' not in groups['all']"
           - "'spare-vm' not in groups['all']"
@@ -72,18 +73,19 @@
 # Loads the values in the order of a run: role defaults, then all.yml, then the
 # group's file. A name that neither the role nor this repository defines stops here.
 - name: Verify that every default and value renders
-  hosts: vikunja_group:zammad_group:nautobot_group:leantime_group
+  hosts: vikunja_group:zammad_group:nautobot_group:leantime_group:homebox_group
   gather_facts: false
   vars:
     verified_group: "{{ group_names | intersect(verified_roles.keys() | list) | first }}"
     verified_roles:
-      vikunja_group: vikunja
-      zammad_group: zammad
-      nautobot_group: nautobot
-      leantime_group: leantime
+      vikunja_group: apps/roles/vikunja
+      zammad_group: apps/roles/zammad
+      nautobot_group: apps/roles/nautobot
+      leantime_group: apps/roles/leantime
+      homebox_group: homebox/roles/homebox
     verified_defaults: >-
       {{ query('ansible.builtin.config', 'COLLECTIONS_PATHS') | flatten
-         | product(['/ansible_collections/jacobpevans/apps/roles/' ~ verified_roles[verified_group] ~ '/defaults'])
+         | product(['/ansible_collections/jacobpevans/' ~ verified_roles[verified_group] ~ '/defaults'])
          | map('join') | select('ansible.builtin.directory') | first }}
     verified_files:
       - "{{ playbook_dir }}/../inventory/group_vars/all.yml"

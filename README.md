@@ -1,8 +1,8 @@
 # ansible-productivity-apps
 
-Ansible playbooks that make productivity apps match a declared configuration. The repository deploys five services:
-Vikunja, Zammad, Nautobot and Leantime in containers, and YouTrack through the web interface of its Hub. Each play passes
-its values to a role of a public collection.
+Ansible playbooks that make productivity apps match a declared configuration. They deploy six services: Vikunja,
+Zammad, Nautobot, Leantime and Homebox in containers, and YouTrack through the web interface of its Hub. Each play
+passes its values to a role of a public collection.
 
 ## Services
 
@@ -11,19 +11,20 @@ its values to a role of a public collection.
 
 | Play | Tags | Hosts | Role |
 | --- | --- | --- | --- |
-| Configure the baseline of our guests | none | `vikunja_group`, `zammad_group`, `nautobot_group`, `leantime_group` | `jacobpevans.platform.baseline` |
-| Read the private values of our services | `always` | `localhost` and the four guest groups | `dryvist.homelab.openbao_secrets` |
+| Configure the baseline of our guests | none | the five guest groups | `jacobpevans.platform.baseline` |
+| Read the private values of our services | `always` | `localhost` and the groups of all but Homebox | `dryvist.homelab.openbao_secrets` |
 | Configure Nautobot IPAM/DCIM | `nautobot` | `nautobot_group` | `jacobpevans.apps.nautobot` |
 | Configure Vikunja task management | `vikunja`, `projects`, `collaboration` | `vikunja_group` | `jacobpevans.apps.vikunja` |
 | Configure Zammad ITSM | `zammad`, `itsm`, `incident` | `zammad_group` | `jacobpevans.apps.zammad` |
 | Configure Leantime project management | `leantime`, `projects`, `collaboration` | `leantime_group` | `jacobpevans.apps.leantime` |
+| Configure Homebox home inventory | `homebox` | `homebox_group` | `jacobpevans.homebox.homebox` |
 | Report the Vikunja project webhooks | `vikunja_webhook_status` | `vikunja_group` | `jacobpevans.apps.vikunja` |
 | Reconcile the Vikunja project webhooks | `vikunja_task_webhooks` | `vikunja_group` | `jacobpevans.apps.vikunja` |
 | Send one unsigned delivery to the OpenHands events route | `vikunja_openhands_events_probe` | `vikunja_group` | none |
 | Configure YouTrack Hub settings | `youtrack` | `localhost` | `jacobpevans.apps.youtrack` |
 | Fail the run if any isolated play recorded a failure | `always` | `localhost` | none |
 
-The values play escalates nothing and covers every group a service play uses. The three webhook plays and the YouTrack
+The values play covers every group a service play uses, except Homebox. The three webhook plays and the YouTrack
 play also carry `never`, so a run reaches one only with its own tag. A failing play records its failure and the next
 plays run; the last play fails the run when any recorded one. The root `site.yml` runs the declaration playbook
 `playbooks/youtrack.yml` on its own.
@@ -32,8 +33,7 @@ plays run; the last play fails the run when any recorded one. The root `site.yml
 
 - Ansible 2.17 or later.
 - On the controller, the Python libraries `hvac` and `boto3`.
-- Access to the object store that holds the declaration document, and to the credential store that holds the
-  object-store credentials and the Hub credential of the admin user.
+- Access to the object store that holds the declaration document, and to the credential store.
 
 ## Install the collections
 
@@ -41,22 +41,22 @@ plays run; the last play fails the run when any recorded one. The root `site.yml
 ansible-galaxy collection install -r requirements.yml -p .ansible/collections
 ```
 
-It pins the collections of the declaration playbook, the service roles and the guest baseline. Our own collections
-follow their `v0` tag, which moves only with a reviewed release.
+Our own collections follow their `v0` tag, which moves only with a reviewed release.
 
 ## Inventory and values
 
 `inventory/hosts.yml` holds the controller and the Python interpreter of the guests. Managed hosts never live in the
 static inventory: `inventory/load_tofu.yml` loads the published inventory with the `dryvist.homelab.inventory_resolve`
-role and adds the containers tagged `vikunja`, `zammad`, `nautobot` and `leantime` and the virtual machine tagged `openhands`,
-each into its own group.
+role and adds the containers tagged `vikunja`, `zammad`, `nautobot`, `leantime` and `homebox` and the virtual machine
+tagged `openhands`, each into its own group.
 
 | File | Holds |
 | --- | --- |
 | `all.yml` | Published inventory, `ansible_become`, ingress domain, sign-in host, OpenBao trust bundle, PostgreSQL primary, event port, OpenHands project. |
-| `vikunja_group.yml` | Values the `vikunja` role reads: database, signing secret, service users, webhooks, token switches. |
-| `zammad_group.yml` | Values the `zammad` role reads: web and SMTP ports, database, user interface address, tokens. |
-| `nautobot_group.yml` | Values the `nautobot` role reads: web port, database, user interface address, backup repository. |
+| `vikunja_group.yml` | For the `vikunja` role: database, signing secret, service users, webhooks, token switches. |
+| `zammad_group.yml` | For the `zammad` role: web and SMTP ports, database, user interface address, tokens. |
+| `nautobot_group.yml` | For the `nautobot` role: web port, database, user interface address, backup repository. |
+| `homebox_group.yml` | For the `homebox` role: database, sign-up flag, API key, backup repositories. |
 | `leantime_group.yml` | Its database, session and sign-in secrets. |
 
 Every secret comes from the credential store at run time. A value that ends in `mandatory(...)` stops the play when
@@ -125,8 +125,8 @@ yamllint .
 markdownlint-cli2
 ```
 
-`tests/verify_inventory.yml` renders the values of the four
-groups and the defaults of their roles. The Python tests check the order, isolation and tags of the plays.
+`tests/verify_inventory.yml` renders the values of the groups and the defaults of their roles.
+The Python tests check the order, isolation and tags of the plays.
 
 ## Declaration document
 

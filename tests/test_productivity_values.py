@@ -94,6 +94,7 @@ def test_every_service_play_records_its_failure_and_the_last_play_gates_the_run(
         "vikunja",
         "zammad",
         "leantime",
+        "homebox",
         "youtrack",
     }
     assert SITE[-1]["name"] == GATE_PLAY

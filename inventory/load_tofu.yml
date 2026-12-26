@@ -26,6 +26,7 @@
           zammad_group: [zammad]
           nautobot_group: [nautobot]
           leantime_group: [leantime]
+          homebox_group: [homebox]
 
     - name: Add the virtual machine whose name our values read
       ansible.builtin.include_role:
