@@ -104,7 +104,7 @@ the name is its environment override; a lower-case name is that value's field in
 | `NAUTOBOT_SEED_HARDWARE`, `NAUTOBOT_SEED_NETWORKS` | role | no | Switches of the seed runs for hardware and for networks. |
 | `ANSIBLE_PROXMOX_DRIVES`, `ANSIBLE_PROXMOX_HOSTS`, `TERRAFORM_PROXMOX_SOPS`, `TOFU_UNIFI_FIXED_IPS` | role | no | Inputs and paths in the role defaults. |
 | `PROXMOX_NTP_SERVERS` | baseline | no | Time servers; the cluster roles otherwise derive them from the nodes. |
-| `YOUTRACK_AGENT_CLERK_RESTRICTED_PROJECTS` | `site.yml` | no | Comma-separated keys of the projects in which the agent clerk also sees restricted issues. |
+| `YOUTRACK_AGENT_CLERK_PROJECTS`, `YOUTRACK_AGENT_CLERK_RESTRICTED_PROJECTS` | `site.yml` | yes, no | Projects of the clerk; those with restricted issues. |
 | `YOUTRACK_HUB_ADMIN_TOKEN` | `site.yml` | secret | Hub token of the admin user that the YouTrack play converges with. |
 | `YOUTRACK_URL` | `youtrack_export.yml` | yes | Base URL of the server. |
 | `YOUTRACK_HUB_URL` | playbooks | no | Hub REST base URL. Defaults to `<youtrack_url>/hub/api/rest`. |
