@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.12.0](https://github.com/jpe-ansible/ansible-productivity/compare/v0.11.0...v0.12.0) (2026-12-26)
+
+
+### Features
+
+* **vikunja:** turn on the work loop account ([#41](https://github.com/jpe-ansible/ansible-productivity/issues/41)) ([6e37707](https://github.com/jpe-ansible/ansible-productivity/commit/6e3770784f72f7d379c039ed6e4a3c401d5bb2f3))
+* **vikunja:** turn on the work loop's own account ([6e37707](https://github.com/jpe-ansible/ansible-productivity/commit/6e3770784f72f7d379c039ed6e4a3c401d5bb2f3))
+
 ## [0.11.0](https://github.com/jpe-ansible/ansible-productivity/compare/v0.10.0...v0.11.0) (2026-12-26)
 
 
