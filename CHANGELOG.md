@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/jpe-ansible/ansible-productivity/compare/v0.10.0...v0.11.0) (2026-12-26)
+
+
+### Features
+
+* **homebox:** deploy Homebox from this repository ([#39](https://github.com/jpe-ansible/ansible-productivity/issues/39)) ([f34a807](https://github.com/jpe-ansible/ansible-productivity/commit/f34a80791079c7625f42f8d6cfd4be6451f6349e))
+
 ## [0.10.0](https://github.com/jpe-ansible/ansible-productivity/compare/v0.9.0...v0.10.0) (2026-12-25)
 
 
