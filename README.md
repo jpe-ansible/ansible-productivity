@@ -1,8 +1,8 @@
 # ansible-productivity-apps
 
-Ansible playbooks that make productivity apps match a declared configuration. The repository deploys six services:
-Vikunja, Zammad, Nautobot, Leantime and Homebox in containers, and YouTrack through the web interface of its Hub. Each play passes
-its values to a role of a public collection.
+Ansible playbooks that make productivity apps match a declared configuration. They deploy six services: Vikunja,
+Zammad, Nautobot, Leantime and Homebox in containers, and YouTrack through the web interface of its Hub. Each play
+passes its values to a role of a public collection.
 
 ## Services
 
@@ -24,7 +24,7 @@ its values to a role of a public collection.
 | Configure YouTrack Hub settings | `youtrack` | `localhost` | `jacobpevans.apps.youtrack` |
 | Fail the run if any isolated play recorded a failure | `always` | `localhost` | none |
 
-The values play escalates nothing and covers every group a service play uses. The three webhook plays and the YouTrack
+The values play covers every group a service play uses, except Homebox. The three webhook plays and the YouTrack
 play also carry `never`, so a run reaches one only with its own tag. A failing play records its failure and the next
 plays run; the last play fails the run when any recorded one. The root `site.yml` runs the declaration playbook
 `playbooks/youtrack.yml` on its own.
@@ -33,8 +33,7 @@ plays run; the last play fails the run when any recorded one. The root `site.yml
 
 - Ansible 2.17 or later.
 - On the controller, the Python libraries `hvac` and `boto3`.
-- Access to the object store that holds the declaration document, and to the credential store that holds the
-  object-store credentials and the Hub credential of the admin user.
+- Access to the object store that holds the declaration document, and to the credential store.
 
 ## Install the collections
 
@@ -42,8 +41,7 @@ plays run; the last play fails the run when any recorded one. The root `site.yml
 ansible-galaxy collection install -r requirements.yml -p .ansible/collections
 ```
 
-It pins the collections of the declaration playbook, the service roles and the guest baseline. Our own collections
-follow their `v0` tag, which moves only with a reviewed release.
+Our own collections follow their `v0` tag, which moves only with a reviewed release.
 
 ## Inventory and values
 
@@ -55,10 +53,10 @@ tagged `openhands`, each into its own group.
 | File | Holds |
 | --- | --- |
 | `all.yml` | Published inventory, `ansible_become`, ingress domain, sign-in host, OpenBao trust bundle, PostgreSQL primary, event port, OpenHands project. |
-| `vikunja_group.yml` | Values the `vikunja` role reads: database, signing secret, service users, webhooks, token switches. |
-| `zammad_group.yml` | Values the `zammad` role reads: web and SMTP ports, database, user interface address, tokens. |
-| `nautobot_group.yml` | Values the `nautobot` role reads: web port, database, user interface address, backup repository. |
-| `homebox_group.yml` | Values the `homebox` role reads: database, sign-up flag, API key, backup repositories. |
+| `vikunja_group.yml` | For the `vikunja` role: database, signing secret, service users, webhooks, token switches. |
+| `zammad_group.yml` | For the `zammad` role: web and SMTP ports, database, user interface address, tokens. |
+| `nautobot_group.yml` | For the `nautobot` role: web port, database, user interface address, backup repository. |
+| `homebox_group.yml` | For the `homebox` role: database, sign-up flag, API key, backup repositories. |
 | `leantime_group.yml` | Its database, session and sign-in secrets. |
 
 Every secret comes from the credential store at run time. A value that ends in `mandatory(...)` stops the play when
@@ -127,8 +125,8 @@ yamllint .
 markdownlint-cli2
 ```
 
-`tests/verify_inventory.yml` renders the values of the four
-groups and the defaults of their roles. The Python tests check the order, isolation and tags of the plays.
+`tests/verify_inventory.yml` renders the values of the groups and the defaults of their roles.
+The Python tests check the order, isolation and tags of the plays.
 
 ## Declaration document
 
