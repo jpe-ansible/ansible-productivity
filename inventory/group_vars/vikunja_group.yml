@@ -137,3 +137,4 @@ vikunja_agent_roles_enabled:
   - nightly
   - windows
   - openhands
+  - loop
