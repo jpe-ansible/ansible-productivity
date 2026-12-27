@@ -45,7 +45,9 @@ jobs:
         run: uv pip install --system -r requirements-ci.txt
 
       - name: Install the collections
-        run: ansible-galaxy collection install -r requirements.yml -p .ansible/collections
+        uses: JacobPEvans/.github/.github/actions/ansible-collections@v1
+        env:
+          ANSIBLE_COLLECTIONS_PATH: .ansible/collections
 
       - name: Verify the inventory the plays read
         env:
