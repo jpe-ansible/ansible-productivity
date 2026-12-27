@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.0](https://github.com/jpe-ansible/ansible-productivity/compare/v0.12.1...v0.13.0) (2026-12-27)
+
+
+### Features
+
+* **nautobot:** run the Nautobot and Homebox flows from here ([#46](https://github.com/jpe-ansible/ansible-productivity/issues/46)) ([17b0214](https://github.com/jpe-ansible/ansible-productivity/commit/17b0214990174d6a661a6e8f3461561e12c98bab))
+
 ## [0.12.1](https://github.com/jpe-ansible/ansible-productivity/compare/v0.12.0...v0.12.1) (2026-12-26)
 
 
