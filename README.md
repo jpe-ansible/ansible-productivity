@@ -27,7 +27,7 @@ passes its values to a role of a public collection.
 The values play covers every group a service play uses, except Homebox. The three webhook plays and the YouTrack
 play also carry `never`, so a run reaches one only with its own tag. A failing play records its failure and the next
 plays run; the last play fails the run when any recorded one. The root `site.yml` runs the declaration playbook
-`playbooks/youtrack.yml` on its own.
+`playbooks/youtrack.yml` on its own. The headers of `homebox-feed.yml` and `nautobot-*.yml` say how to run those.
 
 ## Requirements
 
@@ -126,7 +126,6 @@ markdownlint-cli2
 ```
 
 `tests/verify_inventory.yml` renders the values of the groups and the defaults of their roles.
-The Python tests check the order, isolation and tags of the plays.
 
 ## Declaration document
 
