@@ -52,16 +52,6 @@ nautobot_superuser_password: >-
      | default(undef(), true)
      | mandatory('NAUTOBOT_SUPERUSER_PASSWORD missing: OpenBao fetch did not supply it') }}
 
-# Export artifact target. The environment overrides the nautobot role's default,
-# nautobot_export_s3_bucket_default.
-#
-# The default is what keeps absence from resolving to an empty string: an empty
-# bucket renders into the runtime EnvironmentFile exactly like a real one, so
-# the converge stays green and only the next scheduled export fails.
-nautobot_export_s3_bucket: >-
-  {{ lookup('env', 'NAUTOBOT_EXPORT_S3_BUCKET')
-     | default(nautobot_export_s3_bucket_default, true) }}
-
 # Collection flows stay disabled until their switches are set explicitly.
 nautobot_collection_curated_components: []
 nautobot_collection_pve_components: []
@@ -128,9 +118,6 @@ nautobot_collection_wan_circuits: []
 nautobot_collection_vlans: []
 nautobot_collection_prefixes: []
 nautobot_collection_reservations: []
-
-# Saved GraphQL query the export renders, defined by the collection's Bootstrap data.
-nautobot_collection_export_query_name: nautobot-export
 
 # Drift events post to the Cribl Stream HEC input (same listener the Grafana
 # alert path uses); the drift role appends /services/collector/event. Cribl
