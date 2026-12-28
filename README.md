@@ -95,8 +95,6 @@ the name is its environment override; a lower-case name is that value's field in
 | `ZAMMAD_API_TOKEN`, `ZAMMAD_AI_API_TOKEN`, `ZAMMAD_AI_MODEL`, `ZAMMAD_LLM_ROUTER_KEY` | values, role | secret | Hermes, AI and router tokens; model name. |
 | `ZAMMAD_SPLUNK_API_TOKEN`, `ZAMMAD_NTFY_API_TOKEN`, `ZAMMAD_CRIBL_API_TOKEN` | values, role | secret | Tokens of three service accounts. |
 | `ZAMMAD_TRIAGE_API_TOKEN`, `ZAMMAD_CLERK_API_TOKEN` | values, role | secret | Tokens of the triage and clerk service accounts. |
-| `NAUTOBOT_EXPORT_S3_BUCKET`, `NAUTOBOT_EXPORT_S3_ENDPOINT` | values, role | no | Bucket and endpoint of the export; the role holds the bucket's default. |
-| `NAUTOBOT_EXPORT_S3_ACCESS_KEY`, `NAUTOBOT_EXPORT_S3_SECRET_KEY` | role | secret | Key of the account that writes the export. |
 | `NAUTOBOT_DB_PASSWORD`, `NAUTOBOT_SUPERUSER_PASSWORD` | values, role | secret | Database and superuser passwords. |
 | `NAUTOBOT_OIDC_CLIENT_SECRET`, `secret_key` | values, role | secret | Sign-in secret; the Django `SECRET_KEY`. |
 | `NAUTOBOT_ONBOARD_LOCATION`, `NAUTOBOT_ONBOARD_PLATFORM`, `NAUTOBOT_ONBOARD_TARGETS` | role | no | Inputs of a device onboarding run. |
