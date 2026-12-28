@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.0](https://github.com/jpe-ansible/ansible-productivity/compare/v0.13.0...v0.14.0) (2026-12-28)
+
+
+### Features
+
+* **nautobot:** remove the inventory export playbook and its settings ([#48](https://github.com/jpe-ansible/ansible-productivity/issues/48)) ([da7ae86](https://github.com/jpe-ansible/ansible-productivity/commit/da7ae86c0ce7393489013aeb7ae8431a3e0340cb))
+
 ## [0.13.0](https://github.com/jpe-ansible/ansible-productivity/compare/v0.12.1...v0.13.0) (2026-12-27)
 
 
