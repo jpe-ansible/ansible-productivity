@@ -20,6 +20,8 @@
           - groups.nautobot_group == ['ipam-a']
           - groups.leantime_group == ['plan-a']
           - groups.homebox_group == ['home-a']
+          - groups.homarr_group | sort == ['dash-a', 'dash-b']
+          - groups.homarr_next_group == ['dash-b']
           - groups.openhands_host == ['agent-a']
           - "'unrelated' not in groups['all']"
           - "'spare-vm' not in groups['all']"
@@ -70,10 +72,48 @@
           - tofu_data.domain == 'example.test'
           - server_db_host == nautobot_db_host
 
+- name: Verify the values the homarr role reads
+  hosts: homarr_group
+  gather_facts: false
+  vars:
+    homarr_secret_prefix: "{{ inventory_hostname | replace('-', '_') }}"
+    homarr_media_integration_candidates: [{kind: plex}]
+    homarr_gatus_integration: [{kind: gatus}]
+  tasks:
+    - name: Require each instance's own secrets, and the boards and services of the 2.x line
+      ansible.builtin.assert:
+        that:
+          - homarr_admin_password == 'admin-' ~ inventory_hostname
+          - homarr_oidc_client_secret == ('sample' if inventory_hostname == 'dash-a' else '')
+          - homarr_boards | default([]) | length == (0 if inventory_hostname == 'dash-a' else 2)
+          - homarr_integrations | default([]) | length == (0 if inventory_hostname == 'dash-a' else 2)
+      vars:
+        homarr_secrets:
+          dash_a_admin_password: admin-dash-a
+          dash_b_admin_password: admin-dash-b
+          authelia_oidc_dash_a_client_secret: sample
+
+- name: Verify that Homarr stops without its secrets
+  hosts: homarr_group[0]
+  gather_facts: false
+  tasks:
+    - name: Load the secrets without a secret store
+      block:
+        - name: Run the secrets step
+          ansible.builtin.include_tasks: ../playbooks/tasks/homarr_secrets.yml
+      rescue:
+        - name: Record that the run stopped
+          ansible.builtin.set_fact:
+            stopped_without_secrets: true
+
+    - name: Require the stop
+      ansible.builtin.assert:
+        that: stopped_without_secrets | default(false)
+
 # Loads the values in the order of a run: role defaults, then all.yml, then the
 # group's file. A name that neither the role nor this repository defines stops here.
 - name: Verify that every default and value renders
-  hosts: vikunja_group:zammad_group:nautobot_group:leantime_group:homebox_group
+  hosts: vikunja_group:zammad_group:nautobot_group:leantime_group:homebox_group:homarr_group
   gather_facts: false
   vars:
     verified_group: "{{ group_names | intersect(verified_roles.keys() | list) | first }}"
@@ -83,6 +123,7 @@
       nautobot_group: apps/roles/nautobot
       leantime_group: apps/roles/leantime
       homebox_group: homebox/roles/homebox
+      homarr_group: apps/roles/homarr
     verified_defaults: >-
       {{ query('ansible.builtin.config', 'COLLECTIONS_PATHS') | flatten
          | product(['/ansible_collections/jacobpevans/' ~ verified_roles[verified_group] ~ '/defaults'])
@@ -92,6 +133,10 @@
       - "{{ playbook_dir }}/../inventory/group_vars/{{ verified_group }}.yml"
     # Rendered only during a run: from gathered facts and from a value the role sets.
     verified_at_run_time: [zammad_packager_repo, nautobot_env, leantime_php_version]
+    # The service catalog, which the homarr role builds during a run.
+    dashboard_catalog_services:
+      - { name: seerr, fqdn: seerr.example.test }
+      - { name: gatus, probe_url: "http://status.example.test:8080" }
   tasks:
     - name: Read the names of the role defaults
       ansible.builtin.include_vars:

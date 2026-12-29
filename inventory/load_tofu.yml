@@ -27,6 +27,15 @@
           nautobot_group: [nautobot]
           leantime_group: [leantime]
           homebox_group: [homebox]
+          homarr_group: [homarr]
+
+    # The first Homarr guest by name runs the 1.x line, every other one the 2.x line.
+    - name: Give the other Homarr guests their own values
+      ansible.builtin.add_host:
+        name: "{{ item }}"
+        groups: homarr_next_group
+      loop: "{{ (groups.homarr_group | sort)[1:] }}"
+      changed_when: false
 
     - name: Add the virtual machine whose name our values read
       ansible.builtin.include_role:

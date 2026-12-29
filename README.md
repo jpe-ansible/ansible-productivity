@@ -1,8 +1,8 @@
 # ansible-productivity-apps
 
-Ansible playbooks that make productivity apps match a declared configuration. They deploy six services: Vikunja,
-Zammad, Nautobot, Leantime and Homebox in containers, and YouTrack through the web interface of its Hub. Each play
-passes its values to a role of a public collection.
+Ansible playbooks that make productivity apps match a declared configuration. They deploy seven services: Vikunja,
+Zammad, Nautobot, Leantime, Homebox and Homarr in containers, and YouTrack through the web interface of its Hub. Each
+play passes its values to a role of a public collection.
 
 ## Services
 
@@ -11,24 +11,26 @@ passes its values to a role of a public collection.
 
 | Play | Tags | Hosts | Role |
 | --- | --- | --- | --- |
-| Configure the baseline of our guests | none | the five guest groups | `jacobpevans.platform.baseline` |
+| Configure the baseline of our guests | none | the six guest groups | `jacobpevans.platform.baseline` |
 | Read the private values of our services | `always` | `localhost` and the groups of all but Homebox | `dryvist.homelab.openbao_secrets` |
 | Configure Nautobot IPAM/DCIM | `nautobot` | `nautobot_group` | `jacobpevans.apps.nautobot` |
 | Configure Vikunja task management | `vikunja`, `projects`, `collaboration` | `vikunja_group` | `jacobpevans.apps.vikunja` |
 | Configure Zammad ITSM | `zammad`, `itsm`, `incident` | `zammad_group` | `jacobpevans.apps.zammad` |
 | Configure Leantime project management | `leantime`, `projects`, `collaboration` | `leantime_group` | `jacobpevans.apps.leantime` |
 | Configure Homebox home inventory | `homebox` | `homebox_group` | `jacobpevans.homebox.homebox` |
+| Configure the Homarr dashboards | `homarr`, `dashboard` | `homarr_group` | `jacobpevans.apps.homarr` |
 | Report the Vikunja project webhooks | `vikunja_webhook_status` | `vikunja_group` | `jacobpevans.apps.vikunja` |
 | Reconcile the Vikunja project webhooks | `vikunja_task_webhooks` | `vikunja_group` | `jacobpevans.apps.vikunja` |
 | Send one unsigned delivery to the OpenHands events route | `vikunja_openhands_events_probe` | `vikunja_group` | none |
 | Configure YouTrack Hub settings | `youtrack` | `localhost` | `jacobpevans.apps.youtrack` |
 | Fail the run if any isolated play recorded a failure | `always` | `localhost` | none |
 
-The values play covers every group a service play uses, except Homebox. The three webhook plays and the YouTrack
-play also carry `never`, so a run reaches one only with its own tag. A failing play records its failure and the next
-plays run; the last play fails the run when any recorded one. The root `site.yml` runs the declaration playbook
-`playbooks/youtrack.yml` on its own. The headers of `homebox-feed.yml` and `nautobot-*.yml` say how to run those.
-`playbooks/upgrade.yml` upgrades the packages of the guests one after another and stops at the first that fails.
+The values play covers every group a service play uses, except Homebox; Homarr's play also reads its own secrets. The
+three webhook plays and the YouTrack play also carry `never`, so a run reaches one only with its own tag. A failing play
+records its failure and the next plays run; the last play fails the run when any recorded one. The root `site.yml` runs
+the declaration playbook `playbooks/youtrack.yml` on its own. The headers of `homebox-feed.yml` and `nautobot-*.yml`
+say how to run those. `playbooks/upgrade.yml` upgrades the packages of the guests one after another and stops at the
+first that fails.
 
 ## Requirements
 
@@ -48,8 +50,8 @@ Our own collections follow their `v0` tag, which moves only with a reviewed rele
 
 `inventory/hosts.yml` holds the controller and the Python interpreter of the guests. Managed hosts never live in the
 static inventory: `inventory/load_tofu.yml` loads the published inventory with the `dryvist.homelab.inventory_resolve`
-role and adds the containers tagged `vikunja`, `zammad`, `nautobot`, `leantime` and `homebox` and the virtual machine
-tagged `openhands`, each into its own group.
+role and adds the containers tagged `vikunja`, `zammad`, `nautobot`, `leantime`, `homebox` and `homarr` and the virtual
+machine tagged `openhands`, each into its own group.
 
 | File | Holds |
 | --- | --- |
@@ -59,6 +61,7 @@ tagged `openhands`, each into its own group.
 | `nautobot_group.yml` | For the `nautobot` role: web port, database, user interface address, backup repository. |
 | `homebox_group.yml` | For the `homebox` role: database, sign-up flag, API key, backup repositories. |
 | `leantime_group.yml` | Its database, session and sign-in secrets. |
+| `homarr_group.yml` | For the `homarr` role: secrets, sign-in, keys of the shown services. `homarr_next_group.yml` holds what the 2.x line changes. |
 
 Every secret comes from the credential store at run time. A value that ends in `mandatory(...)` stops the play when
 the store did not supply it, rather than rendering an empty credential.
@@ -102,6 +105,7 @@ the name is its environment override; a lower-case name is that value's field in
 | `NAUTOBOT_ONBOARD_USERNAME`, `NAUTOBOT_ONBOARD_PASSWORD` | role | secret | Login of the account that runs the onboarding. |
 | `NAUTOBOT_SEED_HARDWARE`, `NAUTOBOT_SEED_NETWORKS` | role | no | Switches of the seed runs for hardware and for networks. |
 | `ANSIBLE_PROXMOX_DRIVES`, `ANSIBLE_PROXMOX_HOSTS`, `TERRAFORM_PROXMOX_SOPS`, `TOFU_UNIFI_FIXED_IPS` | role | no | Inputs and paths in the role defaults. |
+| `HOMARR_GITHUB_TOKEN` | `homarr` role | no | Token for the installer's release lookups. |
 | `PROXMOX_NTP_SERVERS` | baseline | no | Time servers; the cluster roles otherwise derive them from the nodes. |
 | `YOUTRACK_AGENT_CLERK_RESTRICTED_PROJECTS` | `site.yml` | no | Comma-separated keys of the projects in which the agent clerk also sees restricted issues. |
 | `YOUTRACK_HUB_ADMIN_TOKEN` | `site.yml` | secret | Hub token of the admin user that the YouTrack play converges with. |
@@ -152,10 +156,9 @@ both, and the export playbook includes them too.
 ### Export the server configuration
 
 `playbooks/youtrack_export.yml` writes the configuration of a YouTrack server to one local JSON file with the read-only
-`jpe_ansible.youtrack.export` role. It reads the admin Hub credential from the store, finds the admin login and the
-YouTrack service unless `YOUTRACK_HUB_SERVICE_ID` is set, creates one token scoped to that service, exports with it,
-and deletes it by id, also when the export fails. Those two writes are the only ones; every other request is a read. In
-check mode the play stops before the token is created. `site.yml` does not include it; run it on demand.
+`jpe_ansible.youtrack.export` role. It creates one token scoped to the YouTrack service, exports with it and deletes it,
+also when the export fails; every other request is a read. In check mode the play stops before that. `site.yml` does not
+include it; run it on demand.
 
 ```sh
 ansible-playbook playbooks/youtrack_export.yml
