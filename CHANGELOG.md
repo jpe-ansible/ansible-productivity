@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0](https://github.com/jpe-ansible/ansible-productivity/compare/v0.14.0...v0.15.0) (2026-12-29)
+
+
+### Features
+
+* upgrade the packages of our guests with their own playbook ([#50](https://github.com/jpe-ansible/ansible-productivity/issues/50)) ([967bc64](https://github.com/jpe-ansible/ansible-productivity/commit/967bc647ca2cc692f501b05db3cbb21ca38185bc))
+
 ## [0.14.0](https://github.com/jpe-ansible/ansible-productivity/compare/v0.13.0...v0.14.0) (2026-12-28)
 
 
