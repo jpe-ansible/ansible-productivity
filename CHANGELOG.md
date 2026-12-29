@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/jpe-ansible/ansible-productivity/compare/v0.15.0...v0.16.0) (2026-12-29)
+
+
+### Features
+
+* **homarr:** add the play and values for both Homarr dashboards ([#52](https://github.com/jpe-ansible/ansible-productivity/issues/52)) ([3e52ed2](https://github.com/jpe-ansible/ansible-productivity/commit/3e52ed28f4b83447db10e46f044f2d5e98baecc2))
+
 ## [0.15.0](https://github.com/jpe-ansible/ansible-productivity/compare/v0.14.0...v0.15.0) (2026-12-29)
 
 
