@@ -128,9 +128,10 @@
       {{ query('ansible.builtin.config', 'COLLECTIONS_PATHS') | flatten
          | product(['/ansible_collections/jacobpevans/' ~ verified_roles[verified_group] ~ '/defaults'])
          | map('join') | select('ansible.builtin.directory') | first }}
-    verified_files:
-      - "{{ playbook_dir }}/../inventory/group_vars/all.yml"
-      - "{{ playbook_dir }}/../inventory/group_vars/{{ verified_group }}.yml"
+    verified_files: >-
+      {{ [playbook_dir ~ '/../inventory/group_vars/']
+         | product(['all', verified_group] + (group_names | intersect(['homarr_next_group'])), ['.yml'])
+         | map('join') }}
     # Rendered only during a run: from gathered facts and from a value the role sets.
     verified_at_run_time: [zammad_packager_repo, nautobot_env, leantime_php_version]
     # The service catalog, which the homarr role builds during a run.
