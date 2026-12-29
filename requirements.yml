@@ -13,7 +13,7 @@ collections:
     type: git
     version: "7.1.0"
 
-  # The vikunja, zammad, nautobot and youtrack roles.
+  # The vikunja, zammad, nautobot, leantime, homarr and youtrack roles.
   - name: https://github.com/jpe-ansible/ansible-collection-apps.git
     type: git
     version: v0
@@ -23,7 +23,7 @@ collections:
     type: git
     version: v0
 
-  # The guest baseline, and the PostgreSQL client of Homebox's backups.
+  # The guest baseline, the PostgreSQL client of Homebox's backups and Homarr's package repair.
   - name: https://github.com/jpe-ansible/ansible-collection-platform.git
     type: git
     version: v0

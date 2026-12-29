@@ -5,11 +5,11 @@
 - name: Configure the baseline of our guests
   ansible.builtin.import_playbook: jacobpevans.platform.baseline
   vars:
-    baseline_hosts: vikunja_group:zammad_group:nautobot_group:leantime_group:homebox_group
+    baseline_hosts: vikunja_group:zammad_group:nautobot_group:leantime_group:homebox_group:homarr_group
 
 # The YouTrack play runs on localhost and reads the same values.
 - name: Read the private values of our services
-  hosts: localhost:vikunja_group:zammad_group:nautobot_group:leantime_group
+  hosts: localhost:vikunja_group:zammad_group:nautobot_group:leantime_group:homarr_group
   become: false
   gather_facts: false
   vars:
@@ -150,6 +150,30 @@
           ansible.builtin.include_tasks: tasks/record_isolated_failure.yml
           vars:
             _isolated_play_name: homebox
+
+# Both Homarr dashboards. The play reads its own secrets, so a missing one stops only Homarr.
+- name: Configure the Homarr dashboards
+  hosts: homarr_group
+  become: true
+  gather_facts: false
+  tags:
+    - homarr
+    - dashboard
+  tasks:
+    - name: Converge homarr (isolated — failure does not abort downstream plays)
+      block:
+        - name: Gather facts
+          ansible.builtin.include_tasks: tasks/gather.yml
+        - name: Load Homarr's secrets
+          ansible.builtin.include_tasks: tasks/homarr_secrets.yml
+        - name: Include homarr role
+          ansible.builtin.include_role:
+            name: jacobpevans.apps.homarr
+      rescue:
+        - name: Record isolated failure and continue
+          ansible.builtin.include_tasks: tasks/record_isolated_failure.yml
+          vars:
+            _isolated_play_name: homarr
 
 # Vikunja project webhooks on their own, imported after the collaboration apps.
 # Each play runs only with its own tag; the `never` tag keeps a normal converge

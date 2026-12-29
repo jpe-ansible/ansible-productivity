@@ -1,0 +1,83 @@
+---
+# The Homarr guests of the 2.x line: a dense household dashboard. Only what differs
+# from homarr_group.yml is here; the role derives the secret names from the guest's name.
+
+# renovate: datasource=github-releases depName=homarr-labs/homarr
+homarr_version: "v2.16.0"
+
+# An empty secret turns the login client off; the boards need none.
+homarr_oidc_client_secret: ""
+
+# The media services plus Gatus, which needs no key. Every other service is a
+# link: a widget would copy one more key into Homarr's database.
+homarr_integrations: "{{ homarr_media_integration_candidates + homarr_gatus_integration }}"
+
+# Each widget is defined once and placed on any board by key. `integrations`
+# lists Homarr integration kinds; a widget whose integrations all failed is
+# left off the board and named in the converge output.
+homarr_widgets:
+  clock:
+    kind: clock
+    options: {showDate: true, dateFormat: "dddd, MMMM D", customTimeFormat: "HH:mm"}
+    size: {base: [3, 1], mobile: [3, 1]}
+  service-health:
+    kind: stats
+    title: Service health
+    integrations: [gatus]
+    stats_metrics: {gatus: [up, down, total]}
+    options: {showIcon: true}
+    size: {base: [3, 1], mobile: [3, 1]}
+  cluster:
+    kind: healthMonitoring
+    integrations: [proxmox]
+    options: {defaultTab: cluster, visibleClusterSections: [node, qemu, lxc, storage]}
+    size: {base: [6, 3], mobile: [3, 3]}
+  now-playing:
+    kind: mediaServer
+    integrations: [plex]
+    options: {showOnlyPlaying: true}
+    size: {base: [6, 2], mobile: [3, 2]}
+  recently-added:
+    kind: mediaReleases
+    integrations: [plex]
+    size: {base: [6, 2], mobile: [3, 2]}
+  calendar:
+    kind: calendar
+    integrations: [sonarr, radarr]
+    size: {base: [4, 3], mobile: [3, 3]}
+  requests:
+    kind: mediaRequests-requestList
+    integrations: [jellyseerr]
+    size: {base: [5, 3], mobile: [3, 2]}
+  request-stats:
+    kind: mediaRequests-requestStats
+    integrations: [jellyseerr]
+    size: {base: [3, 3], mobile: [3, 2]}
+  releases:
+    kind: releases
+    title: Upstream releases
+    options:
+      repositories:
+        - {provider: github, identifier: homarr-labs/homarr, name: Homarr}
+        - {provider: github, identifier: traefik/traefik, name: Traefik}
+        - {provider: github, identifier: authelia/authelia, name: Authelia}
+        - {provider: github, identifier: openbao/openbao, name: OpenBao}
+        - {provider: github, identifier: TwiN/gatus, name: Gatus}
+    size: {base: [4, 3], mobile: [3, 3]}
+
+# `everything` is the phone-first home board: every widget, then one bookmarks
+# grid per catalog group. The wall board is the kiosk subset the server-room
+# wall rotates through; its name lives here because only this guest uses it.
+homarr_wall_board: wall
+homarr_boards:
+  - name: everything
+    columns: 12
+    public: true
+    home: true
+    apps: true
+    widgets: [clock, service-health, cluster, now-playing, calendar, requests,
+              request-stats, recently-added, releases]
+  - name: "{{ homarr_wall_board }}"
+    columns: 12
+    public: true
+    widgets: [clock, service-health, now-playing, cluster, calendar, requests]

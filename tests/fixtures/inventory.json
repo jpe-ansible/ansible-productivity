@@ -2,7 +2,8 @@
   "domain": "example.test",
   "nodes": { "node-a": { "role": "node-a" } },
   "constants": {
-    "service_ports": { "splunk_hec": 8088, "zammad_web": 8080, "nautobot_web": 8080, "vikunja_web": 3456, "leantime_web": 8080, "postgres_default": 5432 },
+    "service_ports": { "splunk_hec": 8088, "zammad_web": 8080, "nautobot_web": 8080, "vikunja_web": 3456, "leantime_web": 8080, "postgres_default": 5432, "proxmox_web": 8006 },
+    "media_ports": { "seerr_web": 5055 },
     "notification_ports": { "mailpit_smtp": 1025 }
   },
   "containers": {
@@ -12,6 +13,8 @@
     "ipam-a": { "vmid": 103, "node": "node-a", "ip": "192.0.2.13", "tags": ["nautobot"] },
     "plan-a": { "vmid": 107, "node": "node-a", "ip": "192.0.2.17", "tags": ["leantime"] },
     "home-a": { "vmid": 108, "node": "node-a", "ip": "192.0.2.18", "tags": ["homebox"] },
+    "dash-a": { "vmid": 109, "node": "node-a", "ip": "192.0.2.19", "tags": ["homarr"] },
+    "dash-b": { "vmid": 110, "node": "node-a", "ip": "192.0.2.20", "tags": ["homarr"] },
     "unrelated": { "vmid": 104, "node": "node-a", "ip": "192.0.2.14", "tags": [] }
   },
   "docker_vms": {

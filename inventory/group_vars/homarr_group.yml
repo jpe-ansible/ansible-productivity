@@ -1,0 +1,28 @@
+---
+# Our values for jacobpevans.apps.homarr. Each instance has fields of its own in
+# OpenBao; homarr_secret_prefix is their first part.
+
+# The role writes these three to OpenBao on a new guest, so they may be empty.
+homarr_admin_password: "{{ homarr_secrets[homarr_secret_prefix ~ '_admin_password'] | default('') }}"
+homarr_api_key: "{{ homarr_secrets[homarr_secret_prefix ~ '_api_key'] | default('') }}"
+homarr_encryption_key: "{{ homarr_secrets[homarr_secret_prefix ~ '_encryption_key'] | default('') }}"
+
+homarr_oidc_issuer: "https://{{ authelia_hostname }}.{{ ingress_domain }}"
+homarr_oidc_client_secret: >-
+  {{ homarr_secrets['authelia_oidc_' ~ homarr_secret_prefix ~ '_client_secret']
+     | default(undef(), true)
+     | mandatory('authelia_oidc_' ~ homarr_secret_prefix ~ '_client_secret missing: OpenBao fetch did not supply it') }}
+
+# The service catalog checks Splunk's health on its management port behind the ingress.
+splunk_mgmt_base_url: "https://splunk-mgmt.{{ ingress_domain }}"
+
+# Homarr itself reports a service whose key is empty.
+homarr_sonarr_api_key: "{{ homarr_secrets.SONARR_API_KEY | default('') }}"
+homarr_radarr_api_key: "{{ homarr_secrets.RADARR_API_KEY | default('') }}"
+homarr_seerr_api_key: "{{ homarr_secrets.SEERR_API_KEY | default('') }}"
+homarr_plex_token: "{{ homarr_secrets.PLEX_TOKEN | default('') }}"
+
+# Homarr stores every key in its own database, so this token may only read. All instances share it.
+homarr_proxmox_token_id: "{{ homarr_secrets.homarr_proxmox_token_id | default('') }}"
+homarr_proxmox_token_secret: "{{ homarr_secrets.homarr_proxmox_token_secret | default('') }}"
+homarr_proxmox_ca: "{{ homarr_secrets.homarr_proxmox_ca | default('') }}"
