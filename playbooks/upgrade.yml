@@ -1,0 +1,12 @@
+---
+# Upgrades one guest after the other; a guest that fails stops the run.
+- name: Load infrastructure inventory
+  ansible.builtin.import_playbook: ../inventory/load_tofu.yml
+
+- name: Upgrade the packages of our guests
+  hosts: vikunja_group:zammad_group:nautobot_group:leantime_group:homebox_group
+  become: true
+  gather_facts: false
+  serial: 1
+  roles:
+    - role: jacobpevans.platform.guest_upgrade

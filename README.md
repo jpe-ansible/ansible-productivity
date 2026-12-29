@@ -28,6 +28,7 @@ The values play covers every group a service play uses, except Homebox. The thre
 play also carry `never`, so a run reaches one only with its own tag. A failing play records its failure and the next
 plays run; the last play fails the run when any recorded one. The root `site.yml` runs the declaration playbook
 `playbooks/youtrack.yml` on its own. The headers of `homebox-feed.yml` and `nautobot-*.yml` say how to run those.
+`playbooks/upgrade.yml` upgrades the packages of the guests one after another and stops at the first that fails.
 
 ## Requirements
 
