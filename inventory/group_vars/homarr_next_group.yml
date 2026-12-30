@@ -4,6 +4,8 @@
 
 # renovate: datasource=github-releases depName=homarr-labs/homarr
 homarr_version: "v2.16.0"
+# The digest of that version's build archive: both change together.
+homarr_build_sha256: "5f1c1d8b8be158770fcef2f78cc4100a70426863f744ba16db25cb713ed57924"
 
 # An empty secret turns the login client off; the boards need none.
 homarr_oidc_client_secret: ""
