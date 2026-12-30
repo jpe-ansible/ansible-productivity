@@ -2,7 +2,7 @@
 collections:
   - name: https://github.com/jpe-ansible/ansible-youtrack.git
     type: git
-    version: v0.15.0
+    version: v0.16.0
   - name: https://github.com/jpe-ansible/homelab-contracts.git#/ansible/
     type: git
     version: v5
