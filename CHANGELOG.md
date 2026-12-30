@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.1](https://github.com/jpe-ansible/ansible-productivity/compare/v0.16.0...v0.16.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **homarr:** pin the digest of the 2.x build archive ([#57](https://github.com/jpe-ansible/ansible-productivity/issues/57)) ([c5f2e4d](https://github.com/jpe-ansible/ansible-productivity/commit/c5f2e4d9ae41454dad5101a9867a96d6a8935071))
+
 ## [0.16.0](https://github.com/jpe-ansible/ansible-productivity/compare/v0.15.0...v0.16.0) (2026-12-29)
 
 
