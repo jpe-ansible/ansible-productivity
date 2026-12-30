@@ -28,6 +28,7 @@
           leantime_group: [leantime]
           homebox_group: [homebox]
           homarr_group: [homarr]
+          static_site_group: [static_site]
 
     # The first Homarr guest by name runs the 1.x line, every other one the 2.x line.
     - name: Give the other Homarr guests their own values

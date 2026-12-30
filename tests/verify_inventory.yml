@@ -22,6 +22,7 @@
           - groups.homebox_group == ['home-a']
           - groups.homarr_group | sort == ['dash-a', 'dash-b']
           - groups.homarr_next_group == ['dash-b']
+          - groups.static_site_group == ['static-site-a']
           - groups.openhands_host == ['agent-a']
           - "'unrelated' not in groups['all']"
           - "'spare-vm' not in groups['all']"
@@ -113,7 +114,7 @@
 # Loads the values in the order of a run: role defaults, then all.yml, then the
 # group's file. A name that neither the role nor this repository defines stops here.
 - name: Verify that every default and value renders
-  hosts: vikunja_group:zammad_group:nautobot_group:leantime_group:homebox_group:homarr_group
+  hosts: vikunja_group:zammad_group:nautobot_group:leantime_group:homebox_group:homarr_group:static_site_group
   gather_facts: false
   vars:
     verified_group: "{{ group_names | intersect(verified_roles.keys() | list) | first }}"
@@ -124,6 +125,7 @@
       leantime_group: apps/roles/leantime
       homebox_group: homebox/roles/homebox
       homarr_group: apps/roles/homarr
+      static_site_group: apps/roles/static_site
     verified_defaults: >-
       {{ query('ansible.builtin.config', 'COLLECTIONS_PATHS') | flatten
          | product(['/ansible_collections/jacobpevans/' ~ verified_roles[verified_group] ~ '/defaults'])

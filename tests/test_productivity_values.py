@@ -10,6 +10,7 @@ LOADER = yaml.safe_load((ROOT / "inventory" / "load_tofu.yml").read_text(encodin
 VALUES_PLAY = "Read the private values of our services"
 GATE_PLAY = "Fail the run if any isolated play recorded a failure"
 APPS_PREFIX = "jacobpevans.apps."
+STATIC_SITE_ROLE = "jacobpevans.apps.static_site"
 ROLE_MODULES = ("ansible.builtin.include_role", "ansible.builtin.import_role")
 LOADER_GROUP_KEYS = ("inventory_resolve_container_groups", "inventory_resolve_vm_groups")
 
@@ -58,9 +59,13 @@ def _recorded_names(play):
     }
 
 
-def test_the_values_play_runs_before_and_covers_every_service_play():
+def test_the_values_play_covers_every_service_play_that_uses_values():
     values_index = SITE.index(_play(VALUES_PLAY))
-    services = [(index, play) for index, play in enumerate(SITE) if _apps_roles(play)]
+    services = [
+        (index, play)
+        for index, play in enumerate(SITE)
+        if any(role != STATIC_SITE_ROLE for role in _apps_roles(play))
+    ]
     assert services, "no play includes a role of jacobpevans.apps"
     groups = {"localhost"}
     for index, play in services:
@@ -68,6 +73,13 @@ def test_the_values_play_runs_before_and_covers_every_service_play():
         groups |= _host_groups(play)
     assert groups <= _host_groups(_play(VALUES_PLAY))
     assert "always" in _tags(_play(VALUES_PLAY))
+
+
+def test_static_site_uses_its_group_and_existing_tags():
+    play = _play("Serve a static document root")
+    assert _host_groups(play) == {"static_site_group"}
+    assert _tags(play) == ["static_site", "web"]
+    assert _apps_roles(play) == [STATIC_SITE_ROLE]
 
 
 def test_only_the_loader_and_the_baseline_are_imported():
@@ -96,6 +108,7 @@ def test_every_service_play_records_its_failure_and_the_last_play_gates_the_run(
         "leantime",
         "homebox",
         "homarr",
+        "static_site",
         "youtrack",
     }
     assert SITE[-1]["name"] == GATE_PLAY
@@ -118,6 +131,10 @@ def test_only_the_plays_of_the_untouched_paths_carry_the_never_tag():
 
 
 def test_the_loader_adds_a_group_for_each_host_group_a_play_names():
+    fixture = yaml.safe_load(
+        (ROOT / "tests" / "fixtures" / "inventory.json").read_text(encoding="utf-8")
+    )
+    assert fixture["containers"]["static-site-a"]["tags"] == ["static_site"]
     added = {
         group
         for play in LOADER

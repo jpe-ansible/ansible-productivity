@@ -15,7 +15,13 @@
     "home-a": { "vmid": 108, "node": "node-a", "ip": "192.0.2.18", "tags": ["homebox"] },
     "dash-a": { "vmid": 109, "node": "node-a", "ip": "192.0.2.19", "tags": ["homarr"] },
     "dash-b": { "vmid": 110, "node": "node-a", "ip": "192.0.2.20", "tags": ["homarr"] },
-    "unrelated": { "vmid": 104, "node": "node-a", "ip": "192.0.2.14", "tags": [] }
+    "unrelated": { "vmid": 104, "node": "node-a", "ip": "192.0.2.14", "tags": [] },
+    "static-site-a": {
+      "ip": "192.0.2.42",
+      "node": "node-a",
+      "tags": ["static_site"],
+      "vmid": 242
+    }
   },
   "docker_vms": {
     "agent-a": { "vmid": 105, "node": "node-a", "ip": "192.0.2.21", "tags": ["openhands"] },
