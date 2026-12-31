@@ -12,6 +12,7 @@ GATE_PLAY = "Fail the run if any isolated play recorded a failure"
 APPS_PREFIX = "jacobpevans.apps."
 ROLE_MODULES = ("ansible.builtin.include_role", "ansible.builtin.import_role")
 LOADER_GROUP_KEYS = ("inventory_resolve_container_groups", "inventory_resolve_vm_groups")
+NO_PRIVATE_VALUE_ROLES = {"jacobpevans.apps.iconify_api"}
 
 
 def _play(name):
@@ -65,9 +66,22 @@ def test_the_values_play_runs_before_and_covers_every_service_play():
     groups = {"localhost"}
     for index, play in services:
         assert index > values_index, f"{play['name']} runs before the values"
-        groups |= _host_groups(play)
+        if any(role not in NO_PRIVATE_VALUE_ROLES for role in _apps_roles(play)):
+            groups |= _host_groups(play)
     assert groups <= _host_groups(_play(VALUES_PLAY))
     assert "always" in _tags(_play(VALUES_PLAY))
+
+
+def test_icons_guest_runs_iconify_api_without_private_values():
+    play = _play("Configure the icon server")
+    assert _host_groups(play) == {"icons_group"}
+    assert _apps_roles(play) == ["jacobpevans.apps.iconify_api"]
+    assert "icons_group" not in _host_groups(_play(VALUES_PLAY))
+    baseline = next(
+        play for play in SITE
+        if play.get("ansible.builtin.import_playbook") == "jacobpevans.platform.baseline"
+    )
+    assert "icons_group" in baseline["vars"]["baseline_hosts"].split(":")
 
 
 def test_only_the_loader_and_the_baseline_are_imported():
@@ -96,6 +110,7 @@ def test_every_service_play_records_its_failure_and_the_last_play_gates_the_run(
         "leantime",
         "homebox",
         "homarr",
+        "icons",
         "youtrack",
     }
     assert SITE[-1]["name"] == GATE_PLAY
