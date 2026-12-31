@@ -136,7 +136,7 @@
     verified_at_run_time: [zammad_packager_repo, nautobot_env, leantime_php_version]
     # The service catalog, which the homarr role builds during a run.
     dashboard_catalog_services:
-      - { name: seerr, fqdn: seerr.example.test }
+      - { name: seerr, fqdn: seerr.example.test, probe_url: "http://seerr.example.test:5055" }
       - { name: gatus, probe_url: "http://status.example.test:8080" }
   tasks:
     - name: Read the names of the role defaults
