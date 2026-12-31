@@ -12,7 +12,6 @@ GATE_PLAY = "Fail the run if any isolated play recorded a failure"
 APPS_PREFIX = "jacobpevans.apps."
 ROLE_MODULES = ("ansible.builtin.include_role", "ansible.builtin.import_role")
 LOADER_GROUP_KEYS = ("inventory_resolve_container_groups", "inventory_resolve_vm_groups")
-NO_PRIVATE_VALUE_ROLES = {"jacobpevans.apps.iconify_api"}
 
 
 def _play(name):
@@ -66,9 +65,9 @@ def test_the_values_play_runs_before_and_covers_every_service_play():
     groups = {"localhost"}
     for index, play in services:
         assert index > values_index, f"{play['name']} runs before the values"
-        if any(role not in NO_PRIVATE_VALUE_ROLES for role in _apps_roles(play)):
-            groups |= _host_groups(play)
-    assert groups <= _host_groups(_play(VALUES_PLAY))
+        groups |= _host_groups(play)
+    # The icon server alone needs no private value.
+    assert groups - {"icons_group"} <= _host_groups(_play(VALUES_PLAY))
     assert "always" in _tags(_play(VALUES_PLAY))
 
 

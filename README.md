@@ -1,8 +1,8 @@
 # ansible-productivity-apps
 
-Ansible playbooks that make productivity apps match a declared configuration. They deploy seven services: Vikunja,
-Zammad, Nautobot, Leantime, Homebox and Homarr in containers, and YouTrack through the web interface of its Hub. Each
-play passes its values to a role of a public collection.
+Ansible playbooks that make productivity apps match a declared configuration. They deploy eight services: Vikunja,
+Zammad, Nautobot, Leantime, Homebox, Homarr and the icon server in containers, and YouTrack through the web interface of
+its Hub. Each play passes its values to a role of a public collection.
 
 ## Services
 
@@ -11,22 +11,23 @@ play passes its values to a role of a public collection.
 
 | Play | Tags | Hosts | Role |
 | --- | --- | --- | --- |
-| Configure the baseline of our guests | none | the six guest groups | `jacobpevans.platform.baseline` |
-| Read the private values of our services | `always` | `localhost` and the groups of all but Homebox | `dryvist.homelab.openbao_secrets` |
+| Configure the baseline of our guests | none | the seven guest groups | `jacobpevans.platform.baseline` |
+| Read the private values of our services | `always` | `localhost` and the groups of all but Homebox and the icon server | `dryvist.homelab.openbao_secrets` |
 | Configure Nautobot IPAM/DCIM | `nautobot` | `nautobot_group` | `jacobpevans.apps.nautobot` |
 | Configure Vikunja task management | `vikunja`, `projects`, `collaboration` | `vikunja_group` | `jacobpevans.apps.vikunja` |
 | Configure Zammad ITSM | `zammad`, `itsm`, `incident` | `zammad_group` | `jacobpevans.apps.zammad` |
 | Configure Leantime project management | `leantime`, `projects`, `collaboration` | `leantime_group` | `jacobpevans.apps.leantime` |
 | Configure Homebox home inventory | `homebox` | `homebox_group` | `jacobpevans.homebox.homebox` |
 | Configure the Homarr dashboards | `homarr`, `dashboard` | `homarr_group` | `jacobpevans.apps.homarr` |
+| Configure the icon server | `icons` | `icons_group` | `jacobpevans.apps.iconify_api` |
 | Report the Vikunja project webhooks | `vikunja_webhook_status` | `vikunja_group` | `jacobpevans.apps.vikunja` |
 | Reconcile the Vikunja project webhooks | `vikunja_task_webhooks` | `vikunja_group` | `jacobpevans.apps.vikunja` |
 | Send one unsigned delivery to the OpenHands events route | `vikunja_openhands_events_probe` | `vikunja_group` | none |
 | Configure YouTrack Hub settings | `youtrack` | `localhost` | `jacobpevans.apps.youtrack` |
 | Fail the run if any isolated play recorded a failure | `always` | `localhost` | none |
 
-The values play covers every group a service play uses, except Homebox; Homarr's play also reads its own secrets. The
-three webhook plays and the YouTrack play also carry `never`, so a run reaches one only with its own tag. A failing play
+The values play covers every group a service play uses, except Homebox and the icon server; Homarr's play also reads its own
+secrets. The three webhook plays and the YouTrack play also carry `never`, so a run reaches one only with its own tag. A failing play
 records its failure and the next plays run; the last play fails the run when any recorded one. The root `site.yml` runs
 the declaration playbook `playbooks/youtrack.yml` on its own. The headers of `homebox-feed.yml` and `nautobot-*.yml`
 say how to run those. `playbooks/upgrade.yml` upgrades the packages of the guests one after another and stops at the
@@ -50,8 +51,8 @@ Our own collections follow their `v0` tag, which moves only with a reviewed rele
 
 `inventory/hosts.yml` holds the controller and the Python interpreter of the guests. Managed hosts never live in the
 static inventory: `inventory/load_tofu.yml` loads the published inventory with the `dryvist.homelab.inventory_resolve`
-role and adds the containers tagged `vikunja`, `zammad`, `nautobot`, `leantime`, `homebox` and `homarr` and the virtual
-machine tagged `openhands`, each into its own group.
+role and adds the containers tagged `vikunja`, `zammad`, `nautobot`, `leantime`, `homebox`, `homarr` and `icons` and the
+virtual machine tagged `openhands`, each into its own group.
 
 | File | Holds |
 | --- | --- |
@@ -77,17 +78,17 @@ the name is its environment override; a lower-case name is that value's field in
 | Variable | Read by | Required | Purpose |
 | --- | --- | --- | --- |
 | `TOFU_INVENTORY_S3_URI` | loader, `youtrack.yml` | one of two | Object that holds the published inventory, and the declaration document. |
-| `TOFU_INVENTORY_PATH` | loader, `youtrack.yml` | one of two | Local copy of both; a run on it reads nothing from the store. |
+| `TOFU_INVENTORY_PATH` | loader, `youtrack.yml` | one of two | Local copy of both; the store is not read. |
 | `TOFU_INVENTORY_TIER_PATHS` | loader | no | Further inventory files of the same deployment. |
 | `PROXMOX_SSH_KEY_PATH` | loader | no | Private key to reach a container or a virtual machine. |
-| `SSH_KNOWN_HOSTS_FILE`, `HOME` | loader | no | Reviewed host keys a run pins; home directory of the user that runs Ansible. |
-| `PROXMOX_SUBDOMAIN` | values, roles, baseline | yes | Ingress domain of every fronted vhost; an empty one fails the play. |
+| `SSH_KNOWN_HOSTS_FILE`, `HOME` | loader | no | Reviewed host keys a run pins; home of the Ansible user. |
+| `PROXMOX_SUBDOMAIN` | values, roles, baseline | yes | Ingress domain; an empty one fails the play. |
 | `POSTGRES_APPS_PRIMARY_HOST` | `all.yml` | no | Apps PostgreSQL write guest. Defaults to `postgres-apps`. |
 | `BAO_ADDR` | loader, roles, `nautobot_group.yml`, playbooks | yes | Address of the credential store. |
 | `BAO_TOKEN` | loader, roles, playbooks | yes | Token for the credential store. |
 | `VAULT_TOKEN` | `nautobot_group.yml` | no | Token for the credential store when `BAO_TOKEN` is empty. |
 | `BAO_CACERT` | `all.yml` | no | OpenBao trust bundle; defaults to `/etc/ssl/certs/ca-certificates.crt`. |
-| `OPENHANDS_AUTOMATION_ORG_ID` | `vikunja_group.yml` | no | Organization of the OpenHands events route; without it no such webhook row. |
+| `OPENHANDS_AUTOMATION_ORG_ID` | `vikunja_group.yml` | no | Organization of the OpenHands events route; without it no such webhook. |
 | `VIKUNJA_AGENT_PROJECT_SETS` | `vikunja` role | no | Project sets the role merges into the agent roles. |
 | `DIFY_VIKUNJA_CLERK_ALLOWED_PROJECTS` | `vikunja` role | no | Projects the clerk role may reach. |
 | `VIKUNJA_DB_PASSWORD`, `VIKUNJA_JWT_SECRET`, `VIKUNJA_ADMIN_PASSWORD` | values, role | secret | Database password, signing secret, admin password. |
@@ -104,16 +105,16 @@ the name is its environment override; a lower-case name is that value's field in
 | `NAUTOBOT_ONBOARD_LOCATION`, `NAUTOBOT_ONBOARD_PLATFORM`, `NAUTOBOT_ONBOARD_TARGETS` | role | no | Inputs of a device onboarding run. |
 | `NAUTOBOT_ONBOARD_USERNAME`, `NAUTOBOT_ONBOARD_PASSWORD` | role | secret | Login of the account that runs the onboarding. |
 | `NAUTOBOT_SEED_HARDWARE`, `NAUTOBOT_SEED_NETWORKS` | role | no | Switches of the seed runs for hardware and for networks. |
-| `ANSIBLE_PROXMOX_DRIVES`, `ANSIBLE_PROXMOX_HOSTS`, `TERRAFORM_PROXMOX_SOPS`, `TOFU_UNIFI_FIXED_IPS` | role | no | Inputs and paths in the role defaults. |
+| `ANSIBLE_PROXMOX_DRIVES`, `ANSIBLE_PROXMOX_HOSTS`, `TERRAFORM_PROXMOX_SOPS`, `TOFU_UNIFI_FIXED_IPS` | role | no | Inputs of the role defaults. |
 | `HOMARR_GITHUB_TOKEN` | `homarr` role | no | Token for the installer's release lookups. |
 | `PROXMOX_NTP_SERVERS` | baseline | no | Time servers; the cluster roles otherwise derive them from the nodes. |
-| `YOUTRACK_AGENT_CLERK_RESTRICTED_PROJECTS` | `site.yml` | no | Comma-separated keys of the projects in which the agent clerk also sees restricted issues. |
-| `YOUTRACK_HUB_ADMIN_TOKEN` | `site.yml` | secret | Hub token of the admin user that the YouTrack play converges with. |
+| `YOUTRACK_AGENT_CLERK_RESTRICTED_PROJECTS` | `site.yml` | no | Keys of the projects in which the clerk also sees restricted issues, by comma. |
+| `YOUTRACK_HUB_ADMIN_TOKEN` | `site.yml` | secret | Hub token of the admin user the play uses. |
 | `YOUTRACK_URL` | `youtrack_export.yml` | yes | Base URL of the server. |
 | `YOUTRACK_HUB_URL` | playbooks | no | Hub REST base URL. Defaults to `<youtrack_url>/hub/api/rest`. |
-| `YOUTRACK_HUB_SERVICE_ID` | `temp_token_mint.yml`, export | no | Hub id of the service; skips the lookup by application name. |
+| `YOUTRACK_HUB_SERVICE_ID` | `temp_token_mint.yml`, export | no | Hub id of the service; skips the lookup by name. |
 | `YOUTRACK_ADMIN_OPENBAO_MOUNT`, `YOUTRACK_ADMIN_OPENBAO_PATH`, `YOUTRACK_ADMIN_OPENBAO_FIELD` | playbooks | yes | Where the admin Hub credential lives. |
-| `YOUTRACK_ADMIN_LOGIN` | playbooks | yes | Admin login. The play stops unless exactly one Hub user has it. |
+| `YOUTRACK_ADMIN_LOGIN` | playbooks | yes | Admin login; exactly one Hub user must have it. |
 | `YOUTRACK_EXPORT_DEST` | `youtrack_export.yml` | yes | Path of the JSON file to write. |
 
 ## Checks
