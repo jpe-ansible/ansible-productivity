@@ -13,6 +13,7 @@
     "ipam-a": { "vmid": 103, "node": "node-a", "ip": "192.0.2.13", "tags": ["nautobot"] },
     "plan-a": { "vmid": 107, "node": "node-a", "ip": "192.0.2.17", "tags": ["leantime"] },
     "home-a": { "vmid": 108, "node": "node-a", "ip": "192.0.2.18", "tags": ["homebox"] },
+    "icons-a": { "vmid": 111, "node": "node-a", "ip": "192.0.2.23", "tags": ["icons"] },
     "dash-a": { "vmid": 109, "node": "node-a", "ip": "192.0.2.19", "tags": ["homarr"] },
     "dash-b": { "vmid": 110, "node": "node-a", "ip": "192.0.2.20", "tags": ["homarr"] },
     "unrelated": { "vmid": 104, "node": "node-a", "ip": "192.0.2.14", "tags": [] }

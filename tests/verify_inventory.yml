@@ -20,6 +20,7 @@
           - groups.nautobot_group == ['ipam-a']
           - groups.leantime_group == ['plan-a']
           - groups.homebox_group == ['home-a']
+          - groups.icons_group == ['icons-a']
           - groups.homarr_group | sort == ['dash-a', 'dash-b']
           - groups.homarr_next_group == ['dash-b']
           - groups.openhands_host == ['agent-a']

@@ -5,7 +5,7 @@
 - name: Configure the baseline of our guests
   ansible.builtin.import_playbook: jacobpevans.platform.baseline
   vars:
-    baseline_hosts: vikunja_group:zammad_group:nautobot_group:leantime_group:homebox_group:homarr_group
+    baseline_hosts: vikunja_group:zammad_group:nautobot_group:leantime_group:homebox_group:homarr_group:icons_group
 
 # The YouTrack play runs on localhost and reads the same values.
 - name: Read the private values of our services
@@ -174,6 +174,26 @@
           ansible.builtin.include_tasks: tasks/record_isolated_failure.yml
           vars:
             _isolated_play_name: homarr
+
+- name: Configure the icon server
+  hosts: icons_group
+  become: true
+  gather_facts: false
+  tags:
+    - icons
+  tasks:
+    - name: Converge the icon server (isolated — failure does not abort downstream plays)
+      block:
+        - name: Gather facts
+          ansible.builtin.include_tasks: tasks/gather.yml
+        - name: Include the iconify_api role
+          ansible.builtin.include_role:
+            name: jacobpevans.apps.iconify_api
+      rescue:
+        - name: Record isolated failure and continue
+          ansible.builtin.include_tasks: tasks/record_isolated_failure.yml
+          vars:
+            _isolated_play_name: icons
 
 # Vikunja project webhooks on their own, imported after the collaboration apps.
 # Each play runs only with its own tag; the `never` tag keeps a normal converge
