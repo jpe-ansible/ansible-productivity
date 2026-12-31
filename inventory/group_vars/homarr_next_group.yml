@@ -3,7 +3,7 @@
 # from homarr_group.yml is here; the role derives the secret names from the guest's name.
 
 # renovate: datasource=github-releases depName=homarr-labs/homarr
-homarr_version: "v2.16.0"
+homarr_version: "v2.17.1"
 # The digest of that version's build archive: both change together.
 homarr_build_sha256: "5f1c1d8b8be158770fcef2f78cc4100a70426863f744ba16db25cb713ed57924"
 
