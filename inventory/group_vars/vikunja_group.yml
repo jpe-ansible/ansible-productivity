@@ -49,6 +49,21 @@ vikunja_oidc_client_secret: >-
 vikunja_task_webhook_secret: >-
   {{ (bao_apps_secrets | default({})).get('vikunja_task_webhook_secret', '') }}
 
+# The task-change feed to the log hub. It is on once its password is in the store.
+vikunja_task_events_basic_password: >-
+  {{ (bao_apps_secrets | default({})).get(
+       vikunja_task_events_leaf | combine({'kind': 'PASSWORD'}) | dryvist.homelab.secret_path('field'), '') }}
+vikunja_task_events_enabled: "{{ vikunja_task_events_basic_password | length > 0 }}"
+# The hub's port is internal and not behind the ingress, so this is the guest's own name.
+vikunja_task_events_cribl_host: >-
+  {{ (hostvars['localhost']['tofu_data']['containers'] | dict2items
+      | selectattr('value.tags', 'defined')
+      | selectattr('value.tags', 'contains', 'cribl')
+      | selectattr('value.tags', 'contains', 'stream')
+      | map(attribute='value.hostname') | sort | first
+      | mandatory('no container has the tags cribl and stream'))
+     ~ '.' ~ hostvars['localhost']['tofu_data']['domain'] }}
+
 # Each Hermes agent has one board of its own.
 vikunja_agent_boards_enabled: true
 
