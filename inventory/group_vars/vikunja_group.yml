@@ -54,7 +54,6 @@ vikunja_task_events_basic_password: >-
   {{ (bao_apps_secrets | default({})).get(
        vikunja_task_events_leaf | combine({'kind': 'PASSWORD'}) | dryvist.homelab.secret_path('field'), '') }}
 vikunja_task_events_enabled: "{{ vikunja_task_events_basic_password | length > 0 }}"
-# The hub's port is internal and not behind the ingress, so this is the guest's own name.
 vikunja_task_events_cribl_host: >-
   {{ (hostvars['localhost']['tofu_data']['containers'] | dict2items
       | selectattr('value.tags', 'defined')
