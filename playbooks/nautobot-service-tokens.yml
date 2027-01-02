@@ -21,6 +21,7 @@
           - lookup('env', 'BAO_TOKEN') | length > 0
         fail_msg: BAO_TOKEN must contain the operator-unlocked Nautobot token-publisher token.
         quiet: true
+      no_log: true
 
     # The account API is reached by FQDN from this controller, so no tofu
     # inventory is read: that read would need BAO_TOKEN, the narrow publisher.
@@ -73,6 +74,7 @@
           - lookup('env', 'BAO_TOKEN') | length > 0
         fail_msg: BAO_TOKEN must contain the operator-unlocked Nautobot token-publisher token.
         quiet: true
+      no_log: true
 
     - name: Mint and publish the selected Nautobot service-account tokens
       ansible.builtin.include_role:
