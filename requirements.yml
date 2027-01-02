@@ -46,7 +46,7 @@ collections:
   # The connection to a container that does not answer over ssh.
   - name: https://github.com/ansible-collections/community.proxmox.git
     type: git
-    version: "2.1.0"
+    version: db51fb20d0188635f8a411e28acbdf87d08d0def # 2.1.0
 
   # The callback that prints the time of each task.
   - name: https://github.com/ansible-collections/ansible.posix.git
