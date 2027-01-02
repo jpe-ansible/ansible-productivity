@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.0](https://github.com/jpe-ansible/ansible-productivity/compare/v0.17.1...v0.18.0) (2027-01-02)
+
+
+### Features
+
+* **zammad:** let the ticket clerk work in the Media group ([#65](https://github.com/jpe-ansible/ansible-productivity/issues/65)) ([6e86005](https://github.com/jpe-ansible/ansible-productivity/commit/6e860057068201ccfa07fde0cd2c3c9ccc4d56c4))
+
 ## [0.17.1](https://github.com/jpe-ansible/ansible-productivity/compare/v0.17.0...v0.17.1) (2027-01-02)
 
 
