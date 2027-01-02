@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.0](https://github.com/jpe-ansible/ansible-productivity/compare/v0.16.1...v0.17.0) (2027-01-02)
+
+
+### Features
+
+* **youtrack:** give the clerk account a role per named project ([#38](https://github.com/jpe-ansible/ansible-productivity/issues/38)) ([1101701](https://github.com/jpe-ansible/ansible-productivity/commit/110170128e2df51f2feca6659a6215f91f0b5f0d))
+
 ## [0.16.1](https://github.com/jpe-ansible/ansible-productivity/compare/v0.16.0...v0.16.1) (2026-12-30)
 
 
