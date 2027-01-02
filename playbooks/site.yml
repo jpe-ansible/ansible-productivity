@@ -17,6 +17,7 @@
   tags: always
   tasks:
     - name: Read our OpenBao domains
+      when: ansible_run_tags | difference(['baseline']) | length > 0
       ansible.builtin.import_tasks: tasks/app_secrets.yml
 
 - name: Configure Nautobot IPAM/DCIM
