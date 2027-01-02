@@ -103,6 +103,7 @@ class NautobotServiceTokensContract(unittest.TestCase):
             if task.get("name") == "Fetch only the Nautobot app secret through the workstation reader"
         )
 
+        self.assertLess(self.plays.index(self.local_play), self.plays.index(self.service_play))
         self.assertEqual(local_tasks[0]["name"], "Require the operator-unlocked publisher token")
         self.assertIn("lookup('env', 'BAO_TOKEN') | length > 0", str(local_tasks[0]))
         self.assertIn("lookup('env', 'BAO_TOKEN')", self.service_play["vars"]["server_openbao_token"])
