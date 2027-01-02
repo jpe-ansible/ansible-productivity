@@ -2,7 +2,9 @@
 
 from pathlib import Path
 
+import pytest
 import yaml
+from ansible.errors import AnsibleUndefinedVariable
 from ansible.parsing.dataloader import DataLoader
 from ansible.template import Templar, trust_as_template
 
@@ -23,9 +25,14 @@ def _play_vars():
     return play["vars"]
 
 
-def _clerk_roles(monkeypatch, projects):
-    monkeypatch.setenv("YOUTRACK_AGENT_CLERK_RESTRICTED_PROJECTS", projects)
-    names = ("youtrack_agent_clerk_restricted_projects", "youtrack_agent_clerk_roles")
+def _clerk_roles(monkeypatch, projects, restricted=""):
+    monkeypatch.setenv("YOUTRACK_AGENT_CLERK_PROJECTS", projects)
+    monkeypatch.setenv("YOUTRACK_AGENT_CLERK_RESTRICTED_PROJECTS", restricted)
+    names = (
+        "youtrack_agent_clerk_projects",
+        "youtrack_agent_clerk_restricted_projects",
+        "youtrack_agent_clerk_roles",
+    )
     variables = {name: trust_as_template(_play_vars()[name]) for name in names}
     templar = Templar(loader=DataLoader(), variables=variables)
     return templar.template(variables["youtrack_agent_clerk_roles"])
@@ -41,13 +48,16 @@ def test_both_agent_roles_deny_every_delete_and_only_one_reads_restricted_issues
     assert _play_vars()["youtrack_agent_hub_roles"] == [writer, restricted]
 
 
-def test_the_clerk_reads_restricted_issues_only_in_the_named_projects(monkeypatch):
-    assert _clerk_roles(monkeypatch, "") == [{"role": "Agent Writer"}]
-    assert _clerk_roles(monkeypatch, "ONE, TWO") == [
-        {"role": "Agent Writer"},
-        {"project": "ONE", "role": "Agent Restricted Writer"},
+def test_the_clerk_holds_one_role_in_each_named_project_and_none_elsewhere(monkeypatch):
+    assert _clerk_roles(monkeypatch, "ONE, TWO", restricted="TWO") == [
+        {"project": "ONE", "role": "Agent Writer"},
         {"project": "TWO", "role": "Agent Restricted Writer"},
     ]
+
+
+def test_the_run_stops_without_a_project_list(monkeypatch):
+    with pytest.raises(AnsibleUndefinedVariable, match="YOUTRACK_AGENT_CLERK_PROJECTS is not set"):
+        _clerk_roles(monkeypatch, " , ", restricted="TWO")
 
 
 def test_state_bundle_changes_touch_only_the_agent_projects():
