@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.2](https://github.com/jpe-ansible/ansible-productivity/compare/v0.18.1...v0.18.2) (2027-01-02)
+
+
+### Performance
+
+* **deps:** pin community.proxmox by commit ([#70](https://github.com/jpe-ansible/ansible-productivity/issues/70)) ([c7af677](https://github.com/jpe-ansible/ansible-productivity/commit/c7af677cf633c772c291ef26accd5576c72e55bf))
+
 ## [0.18.1](https://github.com/jpe-ansible/ansible-productivity/compare/v0.18.0...v0.18.1) (2027-01-02)
 
 
