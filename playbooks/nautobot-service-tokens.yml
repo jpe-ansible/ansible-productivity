@@ -67,6 +67,13 @@
     server_write_token_key: "{{ nautobot_collection_write_token_secret | dryvist.homelab.secret_path('field') }}"
 
   tasks:
+    - name: Require the operator-unlocked publisher token before any account API call
+      ansible.builtin.assert:
+        that:
+          - lookup('env', 'BAO_TOKEN') | length > 0
+        fail_msg: BAO_TOKEN must contain the operator-unlocked Nautobot token-publisher token.
+        quiet: true
+
     - name: Mint and publish the selected Nautobot service-account tokens
       ansible.builtin.include_role:
         name: jpe_ansible.nautobot.server

@@ -104,6 +104,10 @@ class NautobotServiceTokensContract(unittest.TestCase):
         )
 
         self.assertLess(self.plays.index(self.local_play), self.plays.index(self.service_play))
+        self.assertEqual(
+            self.service_play["tasks"][0]["name"],
+            "Require the operator-unlocked publisher token before any account API call",
+        )
         self.assertEqual(local_tasks[0]["name"], "Require the operator-unlocked publisher token")
         self.assertIn("lookup('env', 'BAO_TOKEN') | length > 0", str(local_tasks[0]))
         self.assertIn("lookup('env', 'BAO_TOKEN')", self.service_play["vars"]["server_openbao_token"])
