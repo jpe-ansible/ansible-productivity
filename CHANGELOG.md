@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.1](https://github.com/jpe-ansible/ansible-productivity/compare/v0.18.0...v0.18.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **deps:** update the youtrack collection to v0.16.3 ([#67](https://github.com/jpe-ansible/ansible-productivity/issues/67)) ([9c1ace7](https://github.com/jpe-ansible/ansible-productivity/commit/9c1ace714e33cd4b4e43c9b7f5156eb73de3c81c))
+
 ## [0.18.0](https://github.com/jpe-ansible/ansible-productivity/compare/v0.17.1...v0.18.0) (2027-01-02)
 
 
