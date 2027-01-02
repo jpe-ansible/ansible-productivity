@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.3](https://github.com/jpe-ansible/ansible-productivity/compare/v0.18.2...v0.18.3) (2027-01-02)
+
+
+### Performance
+
+* **site:** read no secrets in a baseline-only run ([#72](https://github.com/jpe-ansible/ansible-productivity/issues/72)) ([cc875d4](https://github.com/jpe-ansible/ansible-productivity/commit/cc875d41db3800ccaad9de4cd36587ec47dde9bf))
+
 ## [0.18.2](https://github.com/jpe-ansible/ansible-productivity/compare/v0.18.1...v0.18.2) (2027-01-02)
 
 
