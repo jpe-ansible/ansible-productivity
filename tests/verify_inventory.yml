@@ -50,6 +50,16 @@
             ~ '/api/automation/v1/events/demo-org/vikunja' in vikunja_task_webhooks[0].target_url
           - "'/api/automation/' not in vikunja_task_webhooks[1].target_url"
 
+    - name: Require the task-change feed only with its password, aimed at the hub's own name
+      vars:
+        bao_apps_secrets: "{{ {'VIKUNJA_TASK_EVENTS_RW_PASSWORD': 'example-password'} if item else {} }}"
+      ansible.builtin.assert:
+        that:
+          - vikunja_task_events_enabled | bool == item
+          - vikunja_task_events_basic_password == ('example-password' if item else '')
+          - vikunja_task_events_cribl_host == 'stream-a.example.test'
+      loop: [true, false]
+
 - name: Verify the values the zammad role reads
   hosts: zammad_group
   gather_facts: false

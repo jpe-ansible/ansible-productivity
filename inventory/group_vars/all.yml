@@ -48,6 +48,12 @@ openhands_vikunja_task_project_id: 90
 # The Vikunja Inbox. Its webhook sends each new assignee to the agent gateway.
 vikunja_inbox_project_id: 40
 
+# The leaf with the password of the task-change feed to the log hub.
+vikunja_task_events_leaf:
+  service: vikunja
+  instance: task-events
+  access: rw
+
 # OpenBao domains our services read.
 app_secret_domains:
   - name: apps
@@ -56,6 +62,7 @@ app_secret_domains:
       # Signing key of the task webhook.
       - path: apps/vikunja-task-webhook
         optional: true
+      - "{{ vikunja_task_events_leaf | combine({'optional': true}) }}"
       # Signing key of the OpenHands project webhook.
       - path: apps/openhands
         optional: true

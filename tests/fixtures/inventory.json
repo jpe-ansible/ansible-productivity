@@ -15,6 +15,7 @@
     "home-a": { "vmid": 108, "node": "node-a", "ip": "192.0.2.18", "tags": ["homebox"] },
     "dash-a": { "vmid": 109, "node": "node-a", "ip": "192.0.2.19", "tags": ["homarr"] },
     "dash-b": { "vmid": 110, "node": "node-a", "ip": "192.0.2.20", "tags": ["homarr"] },
+    "stream-a": { "vmid": 111, "node": "node-a", "ip": "192.0.2.23", "tags": ["cribl", "stream"], "hostname": "stream-a" },
     "unrelated": { "vmid": 104, "node": "node-a", "ip": "192.0.2.14", "tags": [] }
   },
   "docker_vms": {
