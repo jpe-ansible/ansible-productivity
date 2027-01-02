@@ -68,6 +68,9 @@ def test_the_values_play_runs_before_and_covers_every_service_play():
         groups |= _host_groups(play)
     assert groups <= _host_groups(_play(VALUES_PLAY))
     assert "always" in _tags(_play(VALUES_PLAY))
+    assert _play(VALUES_PLAY)["tasks"][0]["when"] == (
+        "ansible_run_tags | difference(['baseline']) | length > 0"
+    )
 
 
 def test_only_the_loader_and_the_baseline_are_imported():
