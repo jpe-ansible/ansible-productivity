@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.1](https://github.com/jpe-ansible/ansible-productivity/compare/v0.17.0...v0.17.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **nautobot:** require the publisher token in the play that publishes ([#62](https://github.com/jpe-ansible/ansible-productivity/issues/62)) ([6bf7f4b](https://github.com/jpe-ansible/ansible-productivity/commit/6bf7f4b844c7e00ea72a2abe10d63210ae487294))
+
 ## [0.17.0](https://github.com/jpe-ansible/ansible-productivity/compare/v0.16.1...v0.17.0) (2027-01-02)
 
 
